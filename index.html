@@ -294,6 +294,18 @@
   .pv-fill { position: absolute; inset: -30%; filter: blur(10px) saturate(1.5); }
   .pv-blur { display: inline-block; filter: blur(5px); user-select: none; pointer-events: none; }
   #privacyBtn.is-on { color: var(--btn-text); background: var(--btn-fill); border-color: transparent; }
+  #acctBtn { position: relative; overflow: visible; }
+  #acctBtn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  #acctBtn.is-in { padding: 3px; }
+  #acctBtn.is-in::after {
+    content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+    background: #00d76f; box-shadow: 0 0 0 2px var(--page);
+  }
+  #acctBtn.is-sync::after { background: #ffb020; }
+  .menu .who { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; }
+  .menu .who img, .menu .who i { width: 34px; height: 34px; border-radius: 50%; flex: none; background: var(--soft-2); }
+  .menu .who b { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink); }
+  .menu .who span { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
 
   /* ---------- calendars ---------- */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
@@ -420,6 +432,101 @@
   .opt-row button:hover { background: var(--soft-2); color: var(--ink); }
   .opt-row button.is-cur { background: var(--soft-3); color: var(--ink); }
 
+  /* ---------- переключатель разделов ---------- */
+  .seg { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass-thin); border: 1px solid var(--stroke); }
+  .seg button { height: 34px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 620; color: var(--ink-2); transition: background .2s, color .2s, box-shadow .2s; }
+  .seg button:hover { color: var(--ink); }
+  #app-root .seg button.is-on { color: var(--btn-text); background: var(--btn-fill); box-shadow: var(--btn-shadow); }
+
+  /* ---------- заработок ---------- */
+  .earn { display: grid; gap: 18px; }
+  .earn[hidden] { display: none; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi {
+    padding: 16px 18px; border-radius: 22px;
+    background: var(--glass); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid var(--stroke); box-shadow: var(--shadow-card);
+    animation: rise .5s cubic-bezier(.2,.8,.2,1) backwards;
+  }
+  .kpi span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .kpi b { display: block; margin-top: 6px; font-size: 25px; font-weight: 720; letter-spacing: -0.7px; white-space: nowrap; }
+  .kpi.g b { color: var(--pulse-text); }
+  .ehead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ehead b { font-size: 15px; font-weight: 660; letter-spacing: -0.3px; }
+  .ehead span { font-size: 12px; color: var(--ink-3); }
+  .edays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .eday {
+    position: relative; min-height: 76px; padding: 7px 9px; border-radius: 13px;
+    display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+    background-color: var(--day-bg); border: 1px solid var(--day-bd); color: var(--ink-2);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .3s, border-color .3s, box-shadow .3s;
+  }
+  .eday.pad { background: none; border-color: transparent; pointer-events: none; }
+  .eday:not(:disabled):hover { transform: translateY(-2px); background-color: var(--day-hover-bg); }
+  #app-root .eday:disabled { cursor: default; background-color: var(--day-future-bg); border-color: var(--day-future-bd); color: var(--ink-4); }
+  .eday .n { font-size: 12px; font-weight: 650; }
+  .eday .s { margin-top: auto; font-size: 14px; font-weight: 720; letter-spacing: -0.3px; color: var(--pulse-text); white-space: nowrap; }
+  .eday .h { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+  #app-root .eday.has { background-color: rgba(0, 215, 111, var(--a, .14)); border-color: rgba(0, 215, 111, 0.55); }
+  #app-root .eday.has:hover { background-color: rgba(0, 215, 111, calc(var(--a, .14) + .08)); }
+  #app-root .eday.is-today { box-shadow: 0 0 0 2.5px var(--ring); }
+  .erow {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; align-items: center; gap: 10px; width: 100%;
+    padding: 11px 12px; border-radius: 12px; text-align: left; font-size: 13.5px; color: var(--ink-2);
+    transition: background .16s;
+  }
+  .erow + .erow { border-top: 1px solid var(--stroke-soft); }
+  button.erow:hover { background: var(--soft); }
+  .erow b { color: var(--ink); font-weight: 650; }
+  .erow .sum { text-align: right; font-weight: 720; color: var(--pulse-text); }
+  .erow.head { padding-top: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .enone { margin: 4px 0 2px; font-size: 14px; color: var(--ink-3); }
+  .two { display: flex; gap: 10px; }
+  .two .field { flex: 1; }
+  .sheet .sub { margin: -14px 0 18px; font-size: 13px; color: var(--ink-3); }
+
+  /* ---------- задачи (неделя) ---------- */
+  .tasks { display: grid; gap: 18px; }
+  .tasks[hidden] { display: none; }
+  .still .card, .still .kpi, .still .spine { animation: none !important; }
+  :root.mode-tasks .monthlabel { text-transform: none; }
+  .wsum { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 0; }
+  .wsum .bar { margin-left: auto; width: 180px; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+  .wday { padding: 14px 12px 12px; display: flex; flex-direction: column; min-height: 230px; }
+  .wday.past { opacity: .72; }
+  .wday-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .wday-h b { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+  .wday-h span { font-size: 20px; font-weight: 720; letter-spacing: -0.6px; }
+  .wday-h small { font-size: 11px; font-weight: 650; color: var(--ink-3); }
+  #app-root .wday.is-today { box-shadow: 0 0 0 2.5px var(--ring), var(--shadow-card); }
+  #app-root .wday.is-today .wday-h b { color: var(--pulse-text); }
+  .tlist { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .task {
+    display: flex; align-items: flex-start; gap: 8px; padding: 7px 6px; border-radius: 10px;
+    font-size: 13px; line-height: 1.35; color: var(--ink); transition: background .16s;
+  }
+  .task:hover { background: var(--soft); }
+  .task .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; padding-top: 1px; }
+  .task .ck {
+    flex: none; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.8px solid var(--ink-3); color: transparent; transition: background .18s, border-color .18s, transform .16s;
+  }
+  .task .ck:hover { border-color: var(--pulse); }
+  .task .ck:active { transform: scale(0.86); }
+  .task.done .ck { color: #fff; border-color: transparent; background: linear-gradient(180deg, #1ceb85, #00b25b); box-shadow: 0 3px 8px rgba(0,178,91,0.35); }
+  .task.done .tx { color: var(--ink-3); text-decoration: line-through; }
+  .task .tdel { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .16s, background .16s, color .16s; }
+  .task:hover .tdel, .task:focus-within .tdel { opacity: 1; }
+  .task .tdel:hover { background: rgba(255,59,59,0.16); color: var(--miss-text); }
+  .tadd {
+    width: 100%; height: 36px; margin-top: 8px; padding: 0 10px; font-size: 13px; color: var(--ink);
+    background: transparent; border: 1px dashed var(--ink-4); border-radius: 10px;
+    transition: border-color .18s, background .18s;
+  }
+  .tadd::placeholder { color: var(--ink-3); }
+  .tadd:focus { outline: none; border-style: solid; border-color: var(--ink-3); background: var(--input-focus-bg); }
+
   /* ---------- empty ---------- */
   .empty {
     grid-column: 1 / -1; padding: 66px 30px; text-align: center;
@@ -473,10 +580,10 @@
   .sw.is-on { border-color: var(--ink); }
   .sheet-actions { display: flex; gap: 10px; margin-top: 24px; }
   .sheet-actions button { flex: 1; height: 48px; border-radius: 16px; font-size: 15px; font-weight: 640; }
-  .b-cancel { color: var(--ink-2); background: var(--soft); }
-  .b-cancel:hover { background: var(--soft-2); }
-  .b-save { color: var(--btn-text); background: var(--btn-fill); box-shadow: var(--btn-shadow); }
-  .b-del { color: #fff; background: linear-gradient(180deg, #ff6467, #e02424); box-shadow: 0 6px 18px rgba(224,36,36,0.32); }
+  #app-root .b-cancel { color: var(--ink-2); background: var(--soft); }
+  #app-root .b-cancel:hover { background: var(--soft-2); }
+  #app-root .b-save { color: var(--btn-text); background: var(--btn-fill); box-shadow: var(--btn-shadow); }
+  #app-root .b-del { color: #fff; background: linear-gradient(180deg, #ff6467, #e02424); box-shadow: 0 6px 18px rgba(224,36,36,0.32); }
   .sheet p.warn { margin: 0 0 4px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 
   .toast {
@@ -514,6 +621,26 @@
     .chooser { left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; border-radius: 26px; }
     .chooser-veil { background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); }
     .card-menu { opacity: 1; }
+    .seg { width: 100%; }
+    .seg button { flex: 1; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi b { font-size: 20px; }
+    .edays { gap: 4px; }
+    .eday { min-height: 52px; padding: 5px 5px; border-radius: 10px; }
+    .eday .s { font-size: 10.5px; letter-spacing: -0.4px; }
+    .eday .h { display: none; }
+    .erow { grid-template-columns: 1.3fr 1fr 1fr; font-size: 13px; padding: 10px 6px; }
+    .erow .ph { display: none; }
+    .week { grid-template-columns: 1fr; gap: 10px; }
+    .wday { min-height: 0; }
+    .wsum .bar { width: 100%; margin-left: 0; }
+    .task .tdel { opacity: 1; }
+    .seg button { padding: 0 8px; }
+  }
+  @media (min-width: 641px) and (max-width: 1100px) {
+    .seg { order: 5; width: 100%; }
+    .seg button { flex: 1; }
+    .week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (prefers-reduced-motion: reduce) {
     #app-root *, #app-root *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -621,6 +748,12 @@
       <span id="brandSub">Загрузка…</span>
     </div>
 
+    <div class="seg" id="seg" role="tablist">
+      <button data-mode="up" role="tab">Ролики</button>
+      <button data-mode="earn" role="tab">Заработок</button>
+      <button data-mode="tasks" role="tab">Задачи</button>
+    </div>
+
     <div class="monthnav">
       <button class="navbtn" id="prevM" aria-label="Предыдущий месяц">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
@@ -633,6 +766,7 @@
     </div>
 
     <button class="btn-ghost" id="privacyBtn" aria-label="Скрыть названия и аватарки" title="Скрыть названия для съёмки"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg></button>
+    <button class="btn-ghost" id="acctBtn" aria-label="Аккаунт" title="Войти через Google"></button>
     <button class="btn-ghost" id="themeBtn" aria-label="Сменить тему" title="Светлая тема"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"></path></svg></button>
 
     <button class="btn-primary" id="addBtn">
@@ -665,6 +799,8 @@
   </section>
 
   <main class="grid" id="grid"></main>
+  <section class="earn" id="earnView" hidden></section>
+  <section class="tasks" id="taskView" hidden></section>
 
   <div class="legend" id="legend">
     <span><i class="lg-done"></i>Выложил</span>
@@ -685,7 +821,7 @@
 <script>
 /* ================= АКТИВАЦИЯ ================= */
 (function () {
-  var KEY_HASH = 'f5d2d81cc1078ae1ed7ffcfe7904bd9f77b20fcc2e9cd18c1ca97dbe39e7324e';
+  var KEY_HASHES = 'f5d2d81cc1078ae1ed7ffcfe7904bd9f77b20fcc2e9cd18c1ca97dbe39e7324e,14318dc435ace95b22685e826f9e4d0c8fced0502d60a5429d5c50751cbd35b2,eb5061316e7c1b3f3538620a43908206160c25d068a7aaff03eb62da581e0a33,da4d47c64faa025445f004f3431041063478545a95638576a88a21d73b61c6ca'.split(',');
   var ACT_KEY = 'vykladka:activation';
   var html = document.documentElement;
 
@@ -740,7 +876,7 @@
 
   var stored = null;
   try { stored = localStorage.getItem(ACT_KEY); } catch (e) {}
-  if (stored === KEY_HASH) return;            /* уже активировано */
+  if (stored && KEY_HASHES.indexOf(stored) !== -1) return;   /* уже активировано */
 
   html.classList.add('is-locked');
   var act = document.getElementById('act'), card = document.getElementById('actCard');
@@ -763,7 +899,7 @@
     if (val.length !== 19) return;
     btn.disabled = true;
     sha256(val).then(function (h) {
-      if (h === KEY_HASH) {
+      if (KEY_HASHES.indexOf(h) !== -1) {
         try { localStorage.setItem(ACT_KEY, h); } catch (e) {}
         inp.classList.add('is-good');
         act.classList.add('is-ok');
@@ -897,7 +1033,7 @@
   var MONTHS_N = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   var DOWFULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 
-  var state = { channels: [], marks: {} };
+  var state = { channels: [], marks: {}, earn: {}, tasks: {} };
   var view = new Date(); view.setDate(1);
   var loaded = false;
 
@@ -911,8 +1047,9 @@
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      store.set(KEY, JSON.stringify({ channels: state.channels, marks: state.marks }))
+      store.set(KEY, JSON.stringify({ channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }))
         .catch(function () { toast('Не удалось сохранить'); });
+      if (cloud.user) writeCloud();
     }, 180);
   }
   function load() {
@@ -921,6 +1058,8 @@
         var d = JSON.parse(r.value);
         state.channels = Array.isArray(d.channels) ? d.channels : [];
         state.marks = (d.marks && typeof d.marks === 'object') ? d.marks : {};
+        state.earn = (d.earn && typeof d.earn === 'object') ? d.earn : {};
+        state.tasks = (d.tasks && typeof d.tasks === 'object') ? d.tasks : {};
       }
     }).catch(function () {}).then(function () { loaded = true; });
   }
@@ -996,6 +1135,19 @@
     $('monthLabel').textContent = MONTHS_N[m] + ' ' + y;
     var grid = $('grid');
 
+    var other = mode !== 'up';
+    document.documentElement.classList.toggle('mode-tasks', mode === 'tasks');
+    $('earnView').hidden = mode !== 'earn';
+    $('taskView').hidden = mode !== 'tasks';
+    grid.style.display = other ? 'none' : '';
+    $('addBtn').style.display = other ? 'none' : '';
+    if (other) {
+      $('spine').style.display = 'none';
+      $('legend').style.display = 'none';
+      if (mode === 'earn') renderEarn(y, m); else renderTasks();
+      return;
+    }
+
     if (!state.channels.length) {
       $('spine').style.display = 'none';
       $('legend').style.display = 'none';
@@ -1063,6 +1215,338 @@
         '</div></article>';
     }).join('');
   }
+
+  /* ================= АККАУНТ GOOGLE (Firebase) ================= */
+  /* Сюда вставить firebaseConfig из консоли Firebase. Пока null — вход выключен, всё работает как раньше. */
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyCNL9P1UIRO91DRj4yasRVGot2fqkGKUA0',
+    authDomain: 'tracker-b7b5c.firebaseapp.com',
+    projectId: 'tracker-b7b5c',
+    storageBucket: 'tracker-b7b5c.firebasestorage.app',
+    messagingSenderId: '153966419801',
+    appId: '1:153966419801:web:c6d0547c6ff1681d24b648'
+  };
+  var FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+
+  var cloud = { auth: null, db: null, user: null, unsub: null, syncing: false };
+  var PERSON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.2c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
+
+  function localData() { return { channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }; }
+  function clean(d) {
+    d = d || {};
+    return {
+      channels: Array.isArray(d.channels) ? d.channels : [],
+      marks: (d.marks && typeof d.marks === 'object') ? d.marks : {},
+      earn: (d.earn && typeof d.earn === 'object') ? d.earn : {},
+      tasks: (d.tasks && typeof d.tasks === 'object') ? d.tasks : {}
+    };
+  }
+  /* при первом входе на устройстве: объединяем облако и то, что уже есть в браузере (при совпадении — побеждает это устройство) */
+  function mergeData(remote, local) {
+    var out = clean(JSON.parse(JSON.stringify(remote))), l = clean(local), i, k;
+    var ids = {}; for (i = 0; i < out.channels.length; i++) ids[out.channels[i].id] = i;
+    for (i = 0; i < l.channels.length; i++) {
+      var c = l.channels[i];
+      if (c.id in ids) out.channels[ids[c.id]] = c; else out.channels.push(c);
+    }
+    for (k in l.marks) out.marks[k] = Object.assign({}, out.marks[k] || {}, l.marks[k]);
+    for (k in l.earn) out.earn[k] = l.earn[k];
+    for (k in l.tasks) {
+      var list = (out.tasks[k] || []).slice(), pos = {};
+      for (i = 0; i < list.length; i++) pos[list[i].id] = i;
+      for (i = 0; i < l.tasks[k].length; i++) {
+        var t = l.tasks[k][i];
+        if (t.id in pos) list[pos[t.id]] = t; else list.push(t);
+      }
+      out.tasks[k] = list;
+    }
+    return out;
+  }
+  function applyData(d) {
+    d = clean(d);
+    state.channels = d.channels; state.marks = d.marks; state.earn = d.earn; state.tasks = d.tasks;
+    store.set(KEY, JSON.stringify(localData())).catch(function () {});
+    if ($('veil').classList.contains('is-open')) return;   /* не перерисовываем под открытым окном */
+    quiet = true; render(); quiet = false;
+  }
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+
+  function cloudRef() { return cloud.db.collection('trackers').doc(cloud.user.uid); }
+
+  function writeCloud() {
+    if (!cloud.user) return;
+    cloud.syncing = true; paintAccount();
+    cloudRef().set({ data: JSON.stringify(localData()), updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(function () { cloud.syncing = false; paintAccount(); })
+      .catch(function () { cloud.syncing = false; paintAccount(); toast('Нет связи с аккаунтом — сохранено на устройстве'); });
+  }
+
+  function paintAccount() {
+    var b = $('acctBtn'), u = cloud.user;
+    b.classList.toggle('is-in', !!u);
+    b.classList.toggle('is-sync', !!(u && cloud.syncing));
+    if (u && u.photoURL) b.innerHTML = '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer">';
+    else b.innerHTML = PERSON;
+    b.setAttribute('title', u ? 'Аккаунт: ' + (u.email || u.displayName || '') : 'Войти через Google');
+  }
+
+  function onUser(u) {
+    cloud.user = u || null;
+    if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+    paintAccount();
+    if (!u) return;
+    var ref = cloudRef();
+    ref.get().then(function (snap) {
+      var remote = null;
+      if (snap.exists) { try { remote = JSON.parse(snap.data().data); } catch (e) {} }
+      applyData(remote ? mergeData(remote, localData()) : localData());
+      writeCloud();
+      /* живые обновления с других устройств */
+      cloud.unsub = ref.onSnapshot(function (s) {
+        if (!s.exists || s.metadata.hasPendingWrites) return;
+        var d; try { d = JSON.parse(s.data().data); } catch (e) { return; }
+        if (JSON.stringify(clean(d)) === JSON.stringify(localData())) return;
+        applyData(d);
+      }, function () {});
+    }).catch(function (e) {
+      toast('Не удалось открыть данные аккаунта' + (e && e.code ? ' (' + e.code + ')' : ''));
+    });
+  }
+
+  function initCloud() {
+    paintAccount();
+    if (!FB_CONFIG) return;
+    loadScript(FB_SDK + 'firebase-app-compat.js')
+      .then(function () { return Promise.all([loadScript(FB_SDK + 'firebase-auth-compat.js'), loadScript(FB_SDK + 'firebase-firestore-compat.js')]); })
+      .then(function () {
+        firebase.initializeApp(FB_CONFIG);
+        cloud.auth = firebase.auth();
+        cloud.db = firebase.firestore();
+        cloud.auth.getRedirectResult().catch(function () {});
+        cloud.auth.onAuthStateChanged(onUser);
+      })
+      .catch(function () { cloud.auth = null; });
+  }
+
+  function signIn() {
+    if (!FB_CONFIG) { toast('Вход ещё не настроен'); return; }
+    if (!cloud.auth) { toast('Нет связи с Google — проверь интернет'); return; }
+    var p = new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    cloud.auth.signInWithPopup(p).then(function (r) {
+      toast('Вход выполнен: ' + (r.user.displayName || r.user.email));
+    }).catch(function (e) {
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') cloud.auth.signInWithRedirect(p);
+      else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast('Не получилось войти (' + e.code + ')');
+    });
+  }
+
+  $('acctBtn').onclick = function (e) {
+    e.stopPropagation();
+    var u = cloud.user;
+    if (!u) { signIn(); return; }
+    var m = $('menu');
+    m.innerHTML = '<div class="who">' + (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer">' : '<i></i>') +
+      '<div><b>' + esc(u.displayName || 'Аккаунт Google') + '</b><span>' + esc(u.email || '') + '</span></div></div>' +
+      '<div class="where">Данные синхронизируются между всеми устройствами, где ты вошёл.</div><hr>' +
+      '<button data-act="signout">Выйти из аккаунта</button>';
+    var r = $('acctBtn').getBoundingClientRect();
+    m.style.top = (r.bottom + 8) + 'px';
+    m.style.left = Math.max(12, Math.min(r.left, window.innerWidth - 248)) + 'px';
+    m.classList.add('is-open');
+    m.onclick = function (ev) {
+      var b = ev.target.closest('[data-act]'); if (!b) return;
+      m.classList.remove('is-open');
+      if (b.getAttribute('data-act') === 'signout') {
+        if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+        cloud.auth.signOut().then(function () { toast('Ты вышел. Данные остались на этом устройстве'); });
+      }
+    };
+  };
+
+  /* ================= РАЗДЕЛЫ ================= */
+  var MODE_KEY = 'uploadtracker:mode';
+  var mode = 'up';
+  try { var sm = localStorage.getItem(MODE_KEY); if (sm === 'earn' || sm === 'tasks') mode = sm; } catch (e) {}
+  var quiet = false;   /* перерисовка без анимации появления */
+
+  function mondayOf(dk) { var d = parse(dk); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return key(d); }
+  var wk = mondayOf(TODAY);
+
+  function paintSeg() {
+    var bs = $('seg').querySelectorAll('[data-mode]');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute('data-mode') === mode;
+      bs[i].classList.toggle('is-on', on);
+      bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    $('prevM').setAttribute('aria-label', mode === 'tasks' ? 'Предыдущая неделя' : 'Предыдущий месяц');
+    $('nextM').setAttribute('aria-label', mode === 'tasks' ? 'Следующая неделя' : 'Следующий месяц');
+  }
+  $('seg').onclick = function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b) return;
+    var m = b.getAttribute('data-mode'); if (m === mode) return;
+    mode = m;
+    try { localStorage.setItem(MODE_KEY, mode); } catch (err) {}
+    paintSeg(); closeChooser(); render();
+  };
+  paintSeg();
+
+  /* ---------- заработок ---------- */
+  function money(v, whole) {
+    return Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' Kč';
+  }
+  function hm(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    if (!h && !m) return '0 ч';
+    return (h ? h + ' ч' : '') + (h && m ? ' ' : '') + (m ? m + ' мин' : '');
+  }
+  function hmShort(min) { return Math.floor(min / 60) + ':' + pad(min % 60); }
+
+  function renderEarn(y, m) {
+    var last = new Date(y, m + 1, 0).getDate(), offset = (new Date(y, m, 1).getDay() + 6) % 7;
+    var tot = 0, mins = 0, days = 0, max = 0, rows = [];
+    for (var d = 1; d <= last; d++) {
+      var dk = y + '-' + pad(m + 1) + '-' + pad(d), e = state.earn[dk];
+      if (e) { tot += e.sum; mins += e.min; days++; max = Math.max(max, e.sum); rows.push(dk); }
+    }
+    $('brandSub').textContent = 'Заработок · ' + days + ' ' + plural(days, ['смена', 'смены', 'смен']);
+    var perHour = mins ? tot / (mins / 60) : 0;
+
+    var kpi = function (label, val, cls, i) {
+      return '<div class="kpi ' + (cls || '') + '" style="animation-delay:' + (i * 40) + 'ms"><span>' + label + '</span><b>' + val + '</b></div>';
+    };
+    var cells = '';
+    for (var p = 0; p < offset; p++) cells += '<div class="eday pad"></div>';
+    for (var d2 = 1; d2 <= last; d2++) {
+      var k2 = y + '-' + pad(m + 1) + '-' + pad(d2), e2 = state.earn[k2], fut = k2 > TODAY;
+      var a = e2 && max ? (0.1 + 0.26 * e2.sum / max).toFixed(3) : '';
+      cells += '<button class="eday' + (e2 ? ' has' : '') + (k2 === TODAY ? ' is-today' : '') + '"' +
+        (fut ? ' disabled' : ' data-ed="' + k2 + '"') + (a ? ' style="--a:' + a + '"' : '') +
+        ' aria-label="' + d2 + ' ' + MONTHS[m] + (e2 ? ': ' + money(e2.sum) : '') + '">' +
+        '<span class="n">' + d2 + '</span>' +
+        (e2 ? '<span class="s">' + money(e2.sum, true) + '</span><span class="h">' + hmShort(e2.min) + '</span>' : '') +
+        '</button>';
+    }
+    var list = rows.slice().reverse().map(function (dk) {
+      var e = state.earn[dk], dd = parse(dk);
+      return '<button class="erow" data-ed="' + dk + '">' +
+        '<span><b>' + dd.getDate() + ' ' + MONTHS[dd.getMonth()] + '</b>, ' + WD[(dd.getDay() + 6) % 7].toLowerCase() + '</span>' +
+        '<span>' + hm(e.min) + '</span>' +
+        '<span class="ph">' + (e.min ? money(e.sum / (e.min / 60), true) + '/ч' : '—') + '</span>' +
+        '<span class="sum">' + money(e.sum) + '</span></button>';
+    }).join('');
+
+    $('earnView').classList.toggle('still', quiet);
+    $('earnView').innerHTML =
+      '<div class="kpis">' +
+        kpi('Заработано', money(tot), 'g', 0) +
+        kpi('Отработано', hm(mins), '', 1) +
+        kpi('В среднем за час', perHour ? money(perHour, true) : '—', '', 2) +
+        kpi('За смену', days ? money(tot / days, true) : '—', '', 3) +
+      '</div>' +
+      '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>Нажми на день, чтобы записать заработок и часы</span></div>' +
+        '<div class="dow">' + WD.map(function (w, k) { return '<span class="' + (k > 4 ? 'we' : '') + '">' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="edays">' + cells + '</div></article>' +
+      '<article class="card" style="animation-delay:60ms"><div class="ehead"><b>По дням</b></div>' +
+        (rows.length
+          ? '<div class="erow head"><span>День</span><span>Часы</span><span class="ph">В час</span><span class="sum" style="color:inherit">Сумма</span></div>' + list
+          : '<p class="enone">В этом месяце смен пока нет.</p>') +
+      '</article>';
+  }
+
+  function openEarn(dk) {
+    if (dk > TODAY) return;
+    var e = state.earn[dk], d = parse(dk);
+    var h = e ? Math.floor(e.min / 60) : '', mi = e ? e.min % 60 : '';
+    $('veil').innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
+      '<h3>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</h3><p class="sub">' + DOWFULL[d.getDay()] + '</p>' +
+      '<div class="field"><label>Заработал, Kč</label><input type="text" inputmode="decimal" id="eSum" placeholder="0" value="' + (e ? String(e.sum).replace('.', ',') : '') + '"></div>' +
+      '<div class="two"><div class="field"><label>Часы</label><input type="text" inputmode="numeric" id="eH" placeholder="0" value="' + h + '"></div>' +
+      '<div class="field"><label>Минуты</label><input type="text" inputmode="numeric" id="eM" placeholder="0" value="' + mi + '"></div></div>' +
+      '<div class="sheet-actions"><button class="b-cancel" id="bCancel">Отмена</button>' +
+      (e ? '<button class="b-del" id="bDel">Удалить</button>' : '') +
+      '<button class="b-save" id="bSave">Сохранить</button></div></div>';
+    $('veil').classList.add('is-open');
+    setTimeout(function () { $('eSum').focus(); $('eSum').select(); }, 60);
+
+    function num(id) { var v = parseFloat(String($(id).value).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
+    $('bCancel').onclick = closeVeil;
+    if (e) $('bDel').onclick = function () { delete state.earn[dk]; save(); closeVeil(); quiet = true; render(); quiet = false; toast('Смена удалена'); };
+    $('bSave').onclick = function () {
+      var sum = Math.round(num('eSum') * 100) / 100, min = Math.round(num('eH') * 60 + num('eM'));
+      if (!sum && !min) { $('eSum').focus(); toast('Введите сумму или часы'); return; }
+      state.earn[dk] = { sum: sum, min: min };
+      save(); closeVeil(); quiet = true; render(); quiet = false;
+      toast('Записано: ' + money(sum) + ' · ' + hm(min));
+    };
+    var ins = $('veil').querySelectorAll('input');
+    for (var i = 0; i < ins.length; i++) ins[i].onkeydown = function (ev) { if (ev.key === 'Enter') $('bSave').click(); };
+  }
+
+  /* ---------- задачи по неделям ---------- */
+  var MON_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  var CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  var CROSS = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+  function weekLabel(start) {
+    var a = parse(start), b = parse(shift(start, 6));
+    if (a.getMonth() === b.getMonth()) return a.getDate() + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()];
+    return a.getDate() + ' ' + MON_SHORT[a.getMonth()] + ' – ' + b.getDate() + ' ' + MON_SHORT[b.getMonth()];
+  }
+
+  function renderTasks(focusDay) {
+    $('monthLabel').textContent = weekLabel(wk);
+    var all = 0, done = 0, cols = '';
+    for (var i = 0; i < 7; i++) {
+      var dk = shift(wk, i), d = parse(dk), list = state.tasks[dk] || [];
+      var dn = list.filter(function (t) { return t.done; }).length;
+      all += list.length; done += dn;
+      cols += '<article class="card wday' + (dk === TODAY ? ' is-today' : '') + (dk < TODAY ? ' past' : '') + '" style="animation-delay:' + (i * 35) + 'ms">' +
+        '<div class="wday-h"><div><b>' + WD[i] + '</b> <span>' + d.getDate() + '</span></div>' +
+        (list.length ? '<small>' + dn + '/' + list.length + '</small>' : '') + '</div>' +
+        '<div class="tlist">' + list.map(function (t) {
+          return '<div class="task' + (t.done ? ' done' : '') + '">' +
+            '<button class="ck" data-tck="' + dk + '|' + t.id + '" aria-label="' + (t.done ? 'Снять отметку' : 'Выполнено') + '">' + CHECK + '</button>' +
+            '<span class="tx">' + esc(t.t) + '</span>' +
+            '<button class="tdel" data-tdel="' + dk + '|' + t.id + '" aria-label="Удалить задачу">' + CROSS + '</button></div>';
+        }).join('') + '</div>' +
+        '<input class="tadd" data-tadd="' + dk + '" maxlength="140" placeholder="+ Задача" aria-label="Новая задача на ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '">' +
+        '</article>';
+    }
+    var pct = all ? Math.round(done / all * 100) : 0;
+    $('brandSub').textContent = 'Задачи · ' + done + ' из ' + all;
+    $('taskView').classList.toggle('still', quiet);
+    $('taskView').innerHTML =
+      '<section class="spine wsum"><div class="spine-copy"><b>' +
+        (all ? (done === all ? 'Неделя закрыта' : 'Выполнено ' + done + ' из ' + all) : 'На этой неделе задач нет') +
+        '</b><span>' + (all ? pct + '% · осталось ' + (all - done) : 'Впиши задачу в нужный день и нажми Enter') + '</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div></section>' +
+      '<div class="week">' + cols + '</div>';
+    if (focusDay) { var f = root.querySelector('[data-tadd="' + focusDay + '"]'); if (f) f.focus(); }
+  }
+
+  function findTask(ref) {
+    var p = ref.split('|'), list = state.tasks[p[0]] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === p[1]) return { dk: p[0], list: list, i: i };
+    return null;
+  }
+  function taskRedraw(focusDay) { save(); quiet = true; renderTasks(focusDay); quiet = false; }
+
+  root.addEventListener('keydown', function (e) {
+    var inp = e.target.closest && e.target.closest('[data-tadd]');
+    if (!inp || e.key !== 'Enter' || e.isComposing) return;
+    var txt = inp.value.trim(); if (!txt) return;
+    var dk = inp.getAttribute('data-tadd');
+    (state.tasks[dk] || (state.tasks[dk] = [])).push({ id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: txt, done: false });
+    taskRedraw(dk);
+  });
 
   /* ---------- выбор дня ---------- */
   function closeChooser() {
@@ -1148,6 +1632,26 @@
   root.addEventListener('click', function (e) {
     if (e.target.closest('#chooser')) return;
 
+    var eday = e.target.closest('[data-ed]');
+    if (eday) { openEarn(eday.getAttribute('data-ed')); return; }
+
+    var tck = e.target.closest('[data-tck]');
+    if (tck) {
+      var ft = findTask(tck.getAttribute('data-tck'));
+      if (ft) { ft.list[ft.i].done = !ft.list[ft.i].done; taskRedraw(); }
+      return;
+    }
+    var tdel = e.target.closest('[data-tdel]');
+    if (tdel) {
+      var fd = findTask(tdel.getAttribute('data-tdel'));
+      if (fd) {
+        var gone = fd.list.splice(fd.i, 1)[0];
+        if (!fd.list.length) delete state.tasks[fd.dk];
+        taskRedraw(); toast('Задача удалена: ' + gone.t.slice(0, 40));
+      }
+      return;
+    }
+
     var day = e.target.closest('[data-d]');
     if (day) { openChooser(day); return; }
 
@@ -1171,9 +1675,9 @@
     }
   });
 
-  $('prevM').onclick = function () { view.setMonth(view.getMonth() - 1); render(); };
-  $('nextM').onclick = function () { view.setMonth(view.getMonth() + 1); render(); };
-  $('jumpToday').onclick = function () { view = new Date(); view.setDate(1); render(); };
+  $('prevM').onclick = function () { if (mode === 'tasks') wk = shift(wk, -7); else view.setMonth(view.getMonth() - 1); render(); };
+  $('nextM').onclick = function () { if (mode === 'tasks') wk = shift(wk, 7); else view.setMonth(view.getMonth() + 1); render(); };
+  $('jumpToday').onclick = function () { wk = mondayOf(TODAY); view = new Date(); view.setDate(1); render(); };
   $('addBtn').onclick = function () { openEditor(null); };
 
   document.addEventListener('keydown', function (e) {
@@ -1183,7 +1687,7 @@
   $('moreBtn').onclick = function (e) {
     e.stopPropagation();
     var m = $('menu');
-    m.innerHTML = '<div class="where">Данные хранятся здесь:<br><b>' + store.where + '</b></div>' +
+    m.innerHTML = '<div class="where">Данные хранятся здесь:<br><b>' + (cloud.user ? 'Аккаунт Google · ' + esc(cloud.user.email || '') : store.where) + '</b></div>' +
                   '<button data-act="export">Скачать резервную копию</button>' +
                   '<button data-act="import">Загрузить копию из файла</button><hr>' +
                   '<button class="danger" data-act="reset">Удалить все данные</button>';
@@ -1201,11 +1705,11 @@
     };
   };
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('#menu') && !e.target.closest('#moreBtn')) $('menu').classList.remove('is-open');
+    if (!e.target.closest('#menu') && !e.target.closest('#moreBtn') && !e.target.closest('#acctBtn')) $('menu').classList.remove('is-open');
   });
 
   function exportData() {
-    var blob = new Blob([JSON.stringify({ channels: state.channels, marks: state.marks }, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify({ channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'tracker-' + TODAY + '.json';
@@ -1226,6 +1730,8 @@
           if (!Array.isArray(d.channels)) throw new Error('bad');
           state.channels = d.channels;
           state.marks = (d.marks && typeof d.marks === 'object') ? d.marks : {};
+          state.earn = (d.earn && typeof d.earn === 'object') ? d.earn : {};
+          state.tasks = (d.tasks && typeof d.tasks === 'object') ? d.tasks : {};
           save(); render();
           toast('Загружено: ' + state.channels.length + ' ' + plural(state.channels.length, ['канал','канала','каналов']));
         } catch (err) { toast('Файл не подошёл — нужен JSON из этого трекера'); }
@@ -1316,14 +1822,15 @@
   function confirmReset() {
     $('veil').innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<h3>Удалить все данные?</h3>' +
-      '<p class="warn">Пропадут все каналы и вся история отметок. Сначала можно скачать резервную копию.</p>' +
+      '<p class="warn">Пропадут все каналы, отметки, заработок и задачи. Сначала можно скачать резервную копию.</p>' +
       '<div class="sheet-actions"><button class="b-cancel" id="bCancel">Отмена</button>' +
       '<button class="b-del" id="bYes">Удалить всё</button></div></div>';
     $('veil').classList.add('is-open');
     $('bCancel').onclick = closeVeil;
     $('bYes').onclick = function () {
-      state = { channels: [], marks: {} };
+      state = { channels: [], marks: {}, earn: {}, tasks: {} };
       store.del(KEY).catch(function () {});
+      if (cloud.user) writeCloud();
       closeVeil(); render(); toast('Данные удалены');
     };
   }
@@ -1349,7 +1856,7 @@
   }
 
   render();
-  load().then(render);
+  load().then(render).then(initCloud);
 
   /* если тема сохранена в облаке Claude, а локально её нет */
   if (HAS_CLOUD) {
