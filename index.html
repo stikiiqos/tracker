@@ -489,12 +489,12 @@
   .tasks { display: grid; gap: 18px; }
   .tasks[hidden] { display: none; }
   .still .card, .still .kpi, .still .spine { animation: none !important; }
-  :root.mode-tasks .monthlabel { text-transform: none; }
+  
   .wsum { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 0; }
   .wsum .bar { margin-left: auto; width: 180px; }
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
   .wday { padding: 14px 12px 12px; display: flex; flex-direction: column; min-height: 230px; }
-  .wday.past { opacity: .72; }
+  #app-root .wday { animation: none; }
   .wday-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
   .wday-h b { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
   .wday-h span { font-size: 20px; font-weight: 720; letter-spacing: -0.6px; }
@@ -1184,7 +1184,7 @@
     $('earnView').hidden = mode !== 'earn';
     $('taskView').hidden = mode !== 'tasks';
     grid.style.display = other ? 'none' : '';
-    $('addBtn').style.display = other ? 'none' : '';
+    $('addBtn').style.visibility = other ? 'hidden' : '';
     if (other) {
       $('spine').style.display = 'none';
       $('legend').style.display = 'none';
@@ -1550,7 +1550,7 @@
       var dn = list.filter(function (t) { return t.done; }).length;
       if (!other) { all += list.length; done += dn; }
       cols += '<article class="card wday' + (dk === TODAY ? ' is-today' : '') + (dk < TODAY ? ' past' : '') +
-        (other ? ' other' : '') + (list.length ? '' : ' no-tasks') + '" style="animation-delay:' + (i * 8) + 'ms">' +
+        (dk > lastDay ? ' other' : '') + (list.length ? '' : ' no-tasks') + '" style="animation-delay:' + (i * 8) + 'ms">' +
         '<div class="wday-h"><div><b>' + WD[i % 7] + '</b> <span>' + d.getDate() + '</span>' +
         (other ? ' <small>' + MON_SHORT[d.getMonth()] + '</small>' : '') + '</div>' +
         (list.length ? '<small>' + dn + '/' + list.length + '</small>' : '') + '</div>' +
