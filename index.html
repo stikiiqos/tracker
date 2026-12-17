@@ -701,6 +701,27 @@
   #app-root .wpwide { display: block; width: 100%; height: 46px; border-radius: 14px; margin-top: 8px; font-size: 14.5px; font-weight: 640; background: var(--soft); }
   #app-root .wpwide:hover { background: var(--soft-2); }
 
+  /* ---------- YouTube ---------- */
+  .yt { display: grid; gap: 16px; }
+  .yt[hidden] { display: none; }
+  .ytgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .ytc { padding: 20px; }
+  .ythead { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .ythead img { width: 52px; height: 52px; border-radius: 16px; flex: none; }
+  .ythead b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+  .ythead span { font-size: 12.5px; color: var(--ink-3); }
+  .ytbig { font-size: 34px; font-weight: 740; letter-spacing: -1px; }
+  .ytlbl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .ytrow { display: flex; gap: 28px; margin-top: 16px; }
+  .ytrow b { display: block; font-size: 18px; }
+  #app-root .ytdel { margin-top: 18px; font-size: 12.5px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+  .ytbox { padding: 20px; }
+  .ytbox p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .ytform { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ytform input { flex: 1; min-width: 200px; height: 44px; padding: 0 14px; font-size: 14px; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 14px; }
+  .ytform .btn-primary { height: 44px; }
+  .yterr { font-size: 13px; color: var(--miss-text); }
+
   /* ================= АКТИВАЦИЯ ================= */
   :root.is-locked .shell, :root.is-locked .legend { visibility: hidden; }
   .act {
@@ -807,6 +828,7 @@
       <button data-mode="up" role="tab">Привычки</button>
       <button data-mode="earn" role="tab">Заработок</button>
       <button data-mode="tasks" role="tab">Задачи</button>
+      <button data-mode="yt" role="tab">YouTube</button>
     </div>
 
     <div class="monthnav">
@@ -856,6 +878,7 @@
   <main class="grid" id="grid"></main>
   <section class="earn" id="earnView" hidden></section>
   <section class="tasks" id="taskView" hidden></section>
+  <section class="yt" id="ytView" hidden></section>
 
   <div class="legend" id="legend">
     <span><i class="lg-done"></i>Сделал</span>
@@ -1196,12 +1219,15 @@
     document.documentElement.classList.toggle('mode-tasks', mode === 'tasks');
     $('earnView').hidden = mode !== 'earn';
     $('taskView').hidden = mode !== 'tasks';
+    $('ytView').hidden = mode !== 'yt';
+    /* на YouTube месяц не нужен, но место держим, чтобы шапка не прыгала */
+    root.querySelector('.monthnav').style.visibility = mode === 'yt' ? 'hidden' : '';
     grid.style.display = other ? 'none' : '';
     $('addBtn').style.visibility = other ? 'hidden' : '';
     if (other) {
       $('spine').style.display = 'none';
       $('legend').style.display = 'none';
-      if (mode === 'earn') renderEarn(y, m); else renderTasks();
+      if (mode === 'earn') renderEarn(y, m); else if (mode === 'yt') renderYt(); else renderTasks();
       return;
     }
 
@@ -1430,7 +1456,7 @@
   /* ================= РАЗДЕЛЫ ================= */
   var MODE_KEY = 'uploadtracker:mode';
   var mode = 'up';
-  try { var sm = localStorage.getItem(MODE_KEY); if (sm === 'earn' || sm === 'tasks') mode = sm; } catch (e) {}
+  try { var sm = localStorage.getItem(MODE_KEY); if (sm === 'earn' || sm === 'tasks' || sm === 'yt') mode = sm; } catch (e) {}
   var quiet = false;   /* перерисовка без анимации появления */
 
   function mondayOf(dk) { var d = parse(dk); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return key(d); }
@@ -1545,6 +1571,107 @@
     var ins = $('veil').querySelectorAll('input');
     for (var i = 0; i < ins.length; i++) ins[i].onkeydown = function (ev) { if (ev.key === 'Enter') $('bSave').click(); };
   }
+
+  /* ---------- YouTube (ключ и каналы хранятся только на этом устройстве) ---------- */
+  var YT_KEY = 'uploadtracker:yt';
+  var yt = { key: '', channels: [] }, ytCache = {}, ytBusy = false;
+  try {
+    var yv = JSON.parse(localStorage.getItem(YT_KEY) || 'null');
+    if (yv) { yt.key = String(yv.key || ''); yt.channels = (Array.isArray(yv.channels) ? yv.channels : []).slice(0, 3); }
+  } catch (e) {}
+  function ytSave() { try { localStorage.setItem(YT_KEY, JSON.stringify(yt)); } catch (e) { toast('Не удалось сохранить'); } }
+
+  /* принимает ссылку, @ник или ID канала */
+  function ytParse(text) {
+    var t = String(text).trim();
+    try { t = decodeURIComponent(t); } catch (e) {}
+    var id = t.match(/(UC[0-9A-Za-z_-]{22})/);
+    if (id) return { id: id[1] };
+    var at = t.match(/@([^\/?#\s]+)/);
+    if (at) return { handle: at[1] };
+    if (!/[\/\s]/.test(t) && t) return { handle: t };
+    return null;
+  }
+  function ytFetch(ch) {
+    var q = ch.id ? 'id=' + ch.id : 'forHandle=' + encodeURIComponent('@' + ch.handle);
+    return fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&' + q + '&key=' + encodeURIComponent(yt.key))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) throw new Error(/key/i.test(d.error.message) ? 'Ключ не подходит' : d.error.message.replace(/<[^>]*>/g, ''));
+        if (!d.items || !d.items.length) throw new Error('Канал не найден');
+        return d.items[0];
+      });
+  }
+  function ytNum(n) {
+    return Number(n || 0).toLocaleString('ru-RU', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 2 });
+  }
+  function ytCard(ch, i) {
+    var ref = ch.id || ch.handle, c = ytCache[ref], del = '<button class="ytdel" data-ytdel="' + i + '">Убрать канал</button>';
+    if (!c) return '<article class="card ytc"><div class="ytlbl">' + (privacy ? 'Канал ' + (i + 1) : esc(ref)) + '</div><p>Загрузка…</p>' + del + '</article>';
+    if (c.error) return '<article class="card ytc"><div class="ytlbl">' + (privacy ? 'Канал ' + (i + 1) : esc(ref)) + '</div><p class="yterr">' + esc(c.error) + '</p>' + del + '</article>';
+    var sn = c.data.snippet, st = c.data.statistics;
+    var img = sn.thumbnails && sn.thumbnails.default ? sn.thumbnails.default.url : '';
+    var blur = privacy ? ' class="pv-blur"' : '';
+    return '<article class="card ytc"><div class="ythead"' + (privacy ? ' style="filter:blur(7px)"' : '') + '>' +
+      (img ? '<img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer">' : '') +
+      '<div><b>' + esc(sn.title) + '</b><span>' + esc(sn.customUrl || '') + '</span></div></div>' +
+      '<div class="ytlbl">Подписчики</div><div class="ytbig">' + (st.hiddenSubscriberCount ? 'скрыто' : ytNum(+st.subscriberCount)) + '</div>' +
+      '<div class="ytrow"><div><span class="ytlbl">Просмотры</span><b>' + ytNum(+st.viewCount) + '</b></div>' +
+      '<div><span class="ytlbl">Роликов</span><b>' + ytNum(+st.videoCount) + '</b></div></div>' + del + '</article>';
+  }
+  function ytPaint() {
+    var n = yt.channels.length;
+    $('brandSub').textContent = 'YouTube · ' + n + ' из 3';
+    var h = '';
+    if (!yt.key) {
+      h = '<article class="card ytbox"><p>Вставьте ключ YouTube Data API. Он сохранится только в этом браузере.</p>' +
+        '<div class="ytform"><input type="password" id="ytKeyIn" placeholder="Ключ API" autocomplete="off"><button class="btn-primary" data-ytkey="1">Сохранить ключ</button></div></article>';
+    } else {
+      if (n) h += '<div class="ytgrid">' + yt.channels.map(ytCard).join('') + '</div>';
+      if (n < 3) h += '<article class="card ytbox"><p>' + (n ? 'Можно добавить ещё канал.' : 'Добавьте свой канал: ссылка или @ник.') + '</p>' +
+        '<div class="ytform"><input type="text" id="ytChIn" placeholder="@название канала" autocomplete="off"><button class="btn-primary" data-ytadd="1">Добавить</button></div></article>';
+      h += '<div><button class="ytdel" data-ytforget="1">Сменить ключ API</button></div>';
+    }
+    $('ytView').classList.toggle('still', quiet);
+    $('ytView').innerHTML = h;
+  }
+  function renderYt() {
+    ytPaint();
+    if (!yt.key) return;
+    yt.channels.forEach(function (ch) {
+      var ref = ch.id || ch.handle, c = ytCache[ref];
+      if (c && (c.loading || Date.now() - c.at < 300000)) return;
+      ytCache[ref] = { loading: true, data: c && c.data };
+      if (!ytCache[ref].data) delete ytCache[ref];
+      ytFetch(ch).then(function (data) { ytCache[ref] = { at: Date.now(), data: data }; })
+        .catch(function (e) { ytCache[ref] = { at: 0, error: e.message === 'Failed to fetch' ? 'Нет связи с YouTube' : e.message }; })
+        .then(function () { if (mode === 'yt') { quiet = true; ytPaint(); quiet = false; } });
+    });
+  }
+  function ytAdd() {
+    var ch = ytParse($('ytChIn').value);
+    if (!ch) { toast('Вставьте ссылку или @ник канала'); return; }
+    if (yt.channels.length >= 3) return;
+    ytFetch(ch).then(function (data) {
+      if (yt.channels.length >= 3 || yt.channels.some(function (c) { return c.id === data.id; })) { toast('Этот канал уже добавлен'); return; }
+      yt.channels.push({ id: data.id }); ytCache[data.id] = { at: Date.now(), data: data }; ytSave(); renderYt();
+    }).catch(function (e) { toast(e.message === 'Failed to fetch' ? 'Нет связи с YouTube' : e.message); });
+  }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ytkey],[data-ytadd],[data-ytdel],[data-ytforget]');
+    if (!b) return;
+    if (b.hasAttribute('data-ytkey')) {
+      var k = $('ytKeyIn').value.trim(); if (!k) { $('ytKeyIn').focus(); return; }
+      yt.key = k; ytCache = {}; ytSave(); renderYt();
+    } else if (b.hasAttribute('data-ytadd')) ytAdd();
+    else if (b.hasAttribute('data-ytforget')) { yt.key = ''; ytCache = {}; ytSave(); renderYt(); }
+    else { yt.channels.splice(+b.getAttribute('data-ytdel'), 1); ytSave(); renderYt(); }
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'ytChIn') ytAdd();
+    if (e.target.id === 'ytKeyIn') root.querySelector('[data-ytkey]').click();
+  });
 
   /* ---------- задачи на месяц ---------- */
   var MON_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
