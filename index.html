@@ -648,7 +648,13 @@
 
   /* месяц целиком */
   .week { gap: 8px; }
-  .wday { min-height: 150px; padding: 10px 8px 8px; min-width: 0; }
+  .wday { height: 250px; padding: 10px 8px 8px; min-width: 0; }
+  .wday .tlist { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .wday .tlist::-webkit-scrollbar { display: none; }
+  .wday .task { flex: none; }
+  /* кружок у невыполненной задачи (общий стиль кнопок его стирал) */
+  #app-root .task .ck { border: 1.8px solid var(--ink-3); color: transparent; }
+  #app-root .task.done .ck { border-color: transparent; color: #fff; }
   .wday.other { opacity: .45; }
   .wday.other:hover, .wday.other:focus-within { opacity: .85; }
   .wday .task { position: relative; gap: 6px; padding: 5px 2px; font-size: 12.5px; }
@@ -659,6 +665,7 @@
   @media (max-width: 640px) {
     .week { grid-template-columns: 1fr; }
     .wday { min-height: 0; }
+    .wday { height: auto; max-height: 250px; }
     .wday.past.no-tasks { display: none; }
     .wday .task { padding-right: 26px; }
     .wday .task .tdel { pointer-events: auto; }
@@ -1554,7 +1561,7 @@
         '<div class="wday-h"><div><b>' + WD[i % 7] + '</b> <span>' + d.getDate() + '</span>' +
         (other ? ' <small>' + MON_SHORT[d.getMonth()] + '</small>' : '') + '</div>' +
         (list.length ? '<small>' + dn + '/' + list.length + '</small>' : '') + '</div>' +
-        '<div class="tlist">' + list.map(function (t) {
+        '<div class="tlist" data-day="' + dk + '">' + list.map(function (t) {
           return '<div class="task' + (t.done ? ' done' : '') + '">' +
             '<button class="ck" data-tck="' + dk + '|' + t.id + '" aria-label="' + (t.done ? 'Снять отметку' : 'Выполнено') + '">' + CHECK + '</button>' +
             '<span class="tx">' + esc(t.t) + '</span>' +
@@ -1566,12 +1573,19 @@
     var pct = all ? Math.round(done / all * 100) : 0;
     $('brandSub').textContent = 'Задачи · ' + done + ' из ' + all;
     $('taskView').classList.toggle('still', quiet);
+    var keep = {}, lists = $('taskView').querySelectorAll('.tlist');
+    for (var j = 0; j < lists.length; j++) keep[lists[j].getAttribute('data-day')] = lists[j].scrollTop;
     $('taskView').innerHTML =
       '<section class="spine wsum"><div class="spine-copy"><b>' +
         (all ? (done === all ? 'Всё за месяц закрыто' : 'Выполнено ' + done + ' из ' + all) : 'В этом месяце задач нет') +
         '</b><span>' + (all ? pct + '% · осталось ' + (all - done) : 'Впиши задачу в нужный день и нажми Enter') + '</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div></section>' +
       '<div class="week">' + cols + '</div>';
+    lists = $('taskView').querySelectorAll('.tlist');
+    for (var n = 0; n < lists.length; n++) {
+      var day = lists[n].getAttribute('data-day');
+      lists[n].scrollTop = day === focusDay ? lists[n].scrollHeight : (keep[day] || 0);
+    }
     if (focusDay) { var f = root.querySelector('[data-tadd="' + focusDay + '"]'); if (f) f.focus(); }
   }
 
