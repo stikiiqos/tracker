@@ -729,6 +729,10 @@
   .ytsheet a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .ytsheet code { font-size: 12px; overflow-wrap: anywhere; user-select: all; }
 
+  .ytgo { display: block; margin-top: 18px; padding: 11px; border-radius: 12px; text-align: center; font-size: 13.5px; font-weight: 640; text-decoration: none; color: var(--ink); background: var(--soft); }
+  .ytgo:hover { background: var(--soft-2); }
+  #app-root .ytgo + .ytdel { margin-top: 12px; }
+
   /* ================= АКТИВАЦИЯ ================= */
   :root.is-locked .shell, :root.is-locked .legend { visibility: hidden; }
   .act {
@@ -1624,7 +1628,9 @@
       '<div><b>' + esc(sn.title) + '</b><span>' + esc(sn.customUrl || '') + '</span></div></div>' +
       '<div class="ytlbl">Подписчики</div><div class="ytbig">' + (st.hiddenSubscriberCount ? 'скрыто' : ytNum(+st.subscriberCount)) + '</div>' +
       '<div class="ytrow"><div><span class="ytlbl">Просмотры</span><b>' + ytNum(+st.viewCount) + '</b></div>' +
-      '<div><span class="ytlbl">Роликов</span><b>' + ytNum(+st.videoCount) + '</b></div></div>' + del + '</article>';
+      '<div><span class="ytlbl">Роликов</span><b>' + ytNum(+st.videoCount) + '</b></div></div>' +
+      (privacy ? '' : '<a class="ytgo" href="https://www.youtube.com/channel/' + encodeURIComponent(c.data.id) + '" target="_blank" rel="noopener">Открыть канал ↗</a>') +
+      del + '</article>';
   }
   function ytPaint() {
     var n = yt.channels.length;
