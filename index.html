@@ -722,6 +722,13 @@
   .ytform .btn-primary { height: 44px; }
   .yterr { font-size: 13px; color: var(--miss-text); }
 
+  .ythaskey { position: relative; padding-right: 56px; }
+  #app-root .ythelp { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%; border: 1.8px solid var(--ink-3); display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--ink-2); }
+  #app-root .ythelp:hover { border-color: var(--ink); color: var(--ink); }
+  .ytsheet ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+  .ytsheet a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ytsheet code { font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+
   /* ================= АКТИВАЦИЯ ================= */
   :root.is-locked .shell, :root.is-locked .legend { visibility: hidden; }
   .act {
@@ -1624,7 +1631,7 @@
     $('brandSub').textContent = 'YouTube · ' + n + ' из 3';
     var h = '';
     if (!yt.key) {
-      h = '<article class="card ytbox"><p>Вставьте ключ YouTube Data API. Он сохранится только в этом браузере.</p>' +
+      h = '<article class="card ytbox ythaskey"><button class="ythelp" data-ythelp="1" aria-label="Где взять ключ" title="Где взять ключ">!</button><p>Вставьте ключ YouTube Data API. Он сохранится только в этом браузере.</p>' +
         '<div class="ytform"><input type="password" id="ytKeyIn" placeholder="Ключ API" autocomplete="off"><button class="btn-primary" data-ytkey="1">Сохранить ключ</button></div></article>';
     } else {
       if (n) h += '<div class="ytgrid">' + yt.channels.map(ytCard).join('') + '</div>';
@@ -1648,6 +1655,20 @@
         .then(function () { if (mode === 'yt') { quiet = true; ytPaint(); quiet = false; } });
     });
   }
+  function ytHelp() {
+    var link = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'; };
+    $('veil').innerHTML = '<div class="sheet ytsheet" role="dialog" aria-modal="true"><h3>Где взять ключ</h3><ol>' +
+      '<li>Откройте ' + link('https://console.cloud.google.com', 'Google Cloud Console') + ' и войдите в свой Google. Сверху выберите проект или создайте новый.</li>' +
+      '<li>Откройте ' + link('https://console.cloud.google.com/apis/library/youtube.googleapis.com', 'YouTube Data API v3') + ' и нажмите <b>Enable</b> (Включить).</li>' +
+      '<li>Перейдите в ' + link('https://console.cloud.google.com/apis/credentials', 'Credentials') + ' → <b>Create credentials</b> → <b>API key</b>.</li>' +
+      '<li>В настройках ключа: <b>Application restrictions</b> → <b>Websites</b>, добавьте <code>' + esc(location.origin) + '/*</code></li>' +
+      '<li><b>API restrictions</b>: оставьте только <b>YouTube Data API v3</b>, затем <b>Save</b>.</li>' +
+      '<li>Скопируйте ключ, вставьте сюда и нажмите «Сохранить ключ».</li></ol>' +
+      '<p class="warn">Бесплатно. Ключ никому не отправляйте. Иногда он начинает работать через несколько минут.</p>' +
+      '<div class="sheet-actions"><button class="b-save" id="bCancel">Понятно</button></div></div>';
+    $('veil').classList.add('is-open');
+    $('bCancel').onclick = closeVeil;
+  }
   function ytAdd() {
     var ch = ytParse($('ytChIn').value);
     if (!ch) { toast('Вставьте ссылку или @ник канала'); return; }
@@ -1658,8 +1679,9 @@
     }).catch(function (e) { toast(e.message === 'Failed to fetch' ? 'Нет связи с YouTube' : e.message); });
   }
   root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ytkey],[data-ytadd],[data-ytdel],[data-ytforget]');
+    var b = e.target.closest('[data-ytkey],[data-ytadd],[data-ytdel],[data-ytforget],[data-ythelp]');
     if (!b) return;
+    if (b.hasAttribute('data-ythelp')) { ytHelp(); return; }
     if (b.hasAttribute('data-ytkey')) {
       var k = $('ytKeyIn').value.trim(); if (!k) { $('ytKeyIn').focus(); return; }
       yt.key = k; ytCache = {}; ytSave(); renderYt();
