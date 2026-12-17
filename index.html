@@ -648,7 +648,13 @@
 
   /* месяц целиком */
   .week { gap: 8px; }
-  .wday { height: 250px; padding: 10px 8px 8px; min-width: 0; }
+  .wday { height: 172px; min-height: 0; padding: 9px 8px 7px; min-width: 0; border-radius: 18px; }
+  .wday .wday-h { margin-bottom: 5px; }
+  .wday .wday-h span { font-size: 16px; }
+  .wday .wday-h b { font-size: 11px; }
+  .wday .tlist { gap: 1px; }
+  #app-root .wday .task .ck { width: 15px; height: 15px; margin-top: 1px; }
+  .wday .task .ck svg { width: 9px; height: 9px; }
   .wday .tlist { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .wday .tlist::-webkit-scrollbar { display: none; }
   .wday .task { flex: none; }
@@ -657,15 +663,15 @@
   #app-root .task.done .ck { border-color: transparent; color: #fff; }
   .wday.other { opacity: .45; }
   .wday.other:hover, .wday.other:focus-within { opacity: .85; }
-  .wday .task { position: relative; gap: 6px; padding: 5px 2px; font-size: 12.5px; }
+  .wday .task { position: relative; gap: 6px; padding: 3px 2px; font-size: 12px; }
   .wday .task .tdel { position: absolute; right: 0; top: 3px; background: var(--sheet-bg); pointer-events: none; }
   .wday .task:hover .tdel, .wday .task:focus-within .tdel { pointer-events: auto; }
-  .wday .tadd { height: 30px; padding: 0 8px; }
+  .wday .tadd { height: 27px; margin-top: 5px; padding: 0 8px; font-size: 12px; }
   @media (max-width: 1100px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 640px) {
     .week { grid-template-columns: 1fr; }
     .wday { min-height: 0; }
-    .wday { height: auto; max-height: 250px; }
+    .wday { height: auto; max-height: 220px; }
     .wday.past.no-tasks { display: none; }
     .wday .task { padding-right: 26px; }
     .wday .task .tdel { pointer-events: auto; }
