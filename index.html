@@ -482,8 +482,13 @@
   .erow + .erow { border-top: 1px solid var(--stroke-soft); }
   button.erow:hover { background: var(--soft); }
   .erow b { color: var(--ink); font-weight: 650; }
-  .cursel { margin-left: auto; height: 32px; padding: 0 10px; font-size: 13px; font-weight: 650; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 10px; cursor: pointer; }
-  .cursel option { color: #111; }
+  #app-root .cursel { margin-left: auto; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 12px; }
+  #app-root .cursel:hover { border-color: var(--ink-3); }
+  .curmenu { position: fixed; z-index: 58; min-width: 96px; padding: 6px; display: none; background: var(--menu-bg); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--stroke); border-radius: 16px; box-shadow: var(--shadow-float); }
+  .curmenu.is-open { display: block; }
+  #app-root .curmenu button { display: block; width: 100%; text-align: left; padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  #app-root .curmenu button:hover { background: var(--soft); }
+  #app-root .curmenu button.is-cur { background: var(--soft-2); }
   .erow .sum { text-align: right; font-weight: 720; color: var(--pulse-text); }
   .erow.head { padding-top: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
   .enone { margin: 4px 0 2px; font-size: 14px; color: var(--ink-3); }
@@ -1498,10 +1503,30 @@
   paintSeg();
 
   /* ---------- заработок ---------- */
-  var CUR_KEY = 'uploadtracker:cur', CURS = ['Kč', '$', '€', '₴', 'zł', '£'], cur = 'Kč';
+  var CUR_KEY = 'uploadtracker:cur', CURS = ['Kč', '$', '€', '₴'], cur = 'Kč';
   try { var sc = localStorage.getItem(CUR_KEY); if (CURS.indexOf(sc) !== -1) cur = sc; } catch (e) {}
+  /* суммы всегда хранятся в кронах; в другой валюте они пересчитываются по свежему курсу */
+  var FX_KEY = 'uploadtracker:fx', CODES = { 'Kč': 'CZK', '$': 'USD', '€': 'EUR', '₴': 'UAH' }, fx = null;
+  try { fx = JSON.parse(localStorage.getItem(FX_KEY) || 'null'); } catch (e) {}
+  function rate() { return cur === 'Kč' ? 1 : (fx && fx.r && fx.r[CODES[cur]]) || 0; }
+  if (cur !== 'Kč' && !rate()) cur = 'Kč';
+  function fxLoad() {
+    if (fx && Date.now() - fx.t < 6 * 3600 * 1000) return Promise.resolve(true);
+    return fetch('https://open.er-api.com/v6/latest/CZK').then(function (r) { return r.json(); }).then(function (j) {
+      if (j.result !== 'success') throw new Error('rates');
+      fx = { t: Date.now(), r: { USD: j.rates.USD, EUR: j.rates.EUR, UAH: j.rates.UAH } };
+      try { localStorage.setItem(FX_KEY, JSON.stringify(fx)); } catch (e) {}
+      return true;
+    }).catch(function () { return !!(fx && fx.r); });
+  }
   function money(v, whole) {
-    return Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' ' + cur;
+    var x = Number(v) * (rate() || 1);
+    return x.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' ' + cur;
+  }
+  function fxNote() {
+    if (cur === 'Kč' || !rate()) return '';
+    var dt = new Date(fx.t);
+    return '1 ' + cur + ' = ' + (1 / rate()).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' Kč · курс на ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()];
   }
   function hm(min) {
     var h = Math.floor(min / 60), m = min % 60;
@@ -1510,7 +1535,12 @@
   }
   function hmShort(min) { return Math.floor(min / 60) + ':' + pad(min % 60); }
 
+  var fxTried = false;
   function renderEarn(y, m) {
+    if (cur !== 'Kč' && !fxTried && (!fx || Date.now() - fx.t > 6 * 3600 * 1000)) {
+      fxTried = true;
+      fxLoad().then(function () { if (mode === 'earn') { quiet = true; render(); quiet = false; } });
+    }
     var last = new Date(y, m + 1, 0).getDate(), offset = (new Date(y, m, 1).getDay() + 6) % 7;
     var tot = 0, mins = 0, days = 0, dtot = 0, max = 0, rows = [];
     for (var d = 1; d <= last; d++) {
@@ -1554,8 +1584,9 @@
         kpi('За смену', days ? money(tot / days, true) : '—', '', 3) +
         (dtot ? kpi('Доставок', ytNum(dtot), '', 4) + kpi('За доставку', money(tot / dtot), '', 5) : '') +
       '</div>' +
-      '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>Нажми на день, чтобы записать заработок, часы и доставки</span>' +
-        '<select class="cursel" id="curSel" aria-label="Валюта">' + CURS.map(function (c) { return '<option' + (c === cur ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+      '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>' + (fxNote() || 'Нажми на день, чтобы записать заработок, часы и доставки') + '</span>' +
+        '<button class="cursel" id="curBtn" aria-haspopup="listbox" aria-label="Валюта">' + esc(cur) +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
         '<div class="dow">' + WD.map(function (w, k) { return '<span class="' + (k > 4 ? 'we' : '') + '">' + w + '</span>'; }).join('') + '</div>' +
         '<div class="edays">' + cells + '</div></article>' +
       '<article class="card" style="animation-delay:60ms"><div class="ehead"><b>По дням</b></div>' +
@@ -1565,13 +1596,38 @@
       '</article>';
   }
 
-  root.addEventListener('change', function (e) {
-    if (e.target.id !== 'curSel') return;
-    cur = e.target.value;
+  var curMenu = document.createElement('div');
+  curMenu.className = 'curmenu'; curMenu.setAttribute('role', 'listbox');
+  root.appendChild(curMenu);
+  function closeCur() { curMenu.classList.remove('is-open'); }
+  function pickCur(c) {
+    closeCur();
+    if (c === 'Kč') { cur = c; applyCur(); return; }
+    toast('Загружаю курс…');
+    fxLoad().then(function (ok) {
+      if (!ok || !(fx && fx.r && fx.r[CODES[c]])) { toast('Не получилось загрузить курс. Проверьте интернет'); return; }
+      cur = c; applyCur();
+    });
+  }
+  function applyCur() {
     try { localStorage.setItem(CUR_KEY, cur); } catch (err) {}
     quiet = true; render(); quiet = false;
-    toast('Валюта: ' + cur + '. Суммы не пересчитываются, меняется только знак');
+    toast(cur === 'Kč' ? 'Валюта: Kč' : 'Пересчитано в ' + cur + ' · ' + fxNote());
+  }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('#curBtn'), o = e.target.closest('[data-cur]');
+    if (o) { pickCur(o.getAttribute('data-cur')); return; }
+    if (!b) { if (!e.target.closest('.curmenu')) closeCur(); return; }
+    if (curMenu.classList.contains('is-open')) { closeCur(); return; }
+    curMenu.innerHTML = CURS.map(function (c) {
+      return '<button role="option" data-cur="' + esc(c) + '" class="' + (c === cur ? 'is-cur' : '') + '">' + esc(c) + '</button>';
+    }).join('');
+    var r = b.getBoundingClientRect();
+    curMenu.style.top = (r.bottom + 8) + 'px';
+    curMenu.style.left = Math.max(12, r.right - 96) + 'px';
+    curMenu.classList.add('is-open');
   });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCur(); });
 
   function openEarn(dk) {
     if (dk > TODAY) return;
@@ -1579,7 +1635,7 @@
     var h = e ? Math.floor(e.min / 60) : '', mi = e ? e.min % 60 : '', dl = e && e.del ? e.del : '';
     $('veil').innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<h3>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</h3><p class="sub">' + DOWFULL[d.getDay()] + '</p>' +
-      '<div class="field"><label>Заработал, ' + esc(cur) + '</label><input type="text" inputmode="decimal" id="eSum" placeholder="0" value="' + (e ? String(e.sum).replace('.', ',') : '') + '"></div>' +
+      '<div class="field"><label>Заработал, ' + esc(cur) + '</label><input type="text" inputmode="decimal" id="eSum" placeholder="0" value="' + (e ? String(Math.round(e.sum * (rate() || 1) * 100) / 100).replace('.', ',') : '') + '"></div>' +
       '<div class="two"><div class="field"><label>Часы</label><input type="text" inputmode="numeric" id="eH" placeholder="0" value="' + h + '"></div>' +
       '<div class="field"><label>Минуты</label><input type="text" inputmode="numeric" id="eM" placeholder="0" value="' + mi + '"></div></div>' +
       '<div class="field"><label>Доставки</label><input type="text" inputmode="numeric" id="eD" placeholder="0" value="' + dl + '"></div>' +
@@ -1593,7 +1649,7 @@
     $('bCancel').onclick = closeVeil;
     if (e) $('bDel').onclick = function () { delete state.earn[dk]; save(); closeVeil(); quiet = true; render(); quiet = false; toast('Смена удалена'); };
     $('bSave').onclick = function () {
-      var sum = Math.round(num('eSum') * 100) / 100, min = Math.round(num('eH') * 60 + num('eM')), dels = Math.round(num('eD'));
+      var sum = Math.round(num('eSum') / (rate() || 1) * 100) / 100, min = Math.round(num('eH') * 60 + num('eM')), dels = Math.round(num('eD'));
       if (!sum && !min && !dels) { $('eSum').focus(); toast('Введите сумму, часы или доставки'); return; }
       state.earn[dk] = { sum: sum, min: min, del: dels };
       save(); closeVeil(); quiet = true; render(); quiet = false;
