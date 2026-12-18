@@ -445,7 +445,7 @@
   /* ---------- заработок ---------- */
   .earn { display: grid; gap: 18px; }
   .earn[hidden] { display: none; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
   .kpi {
     padding: 16px 18px; border-radius: 22px;
     background: var(--glass); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
@@ -475,13 +475,15 @@
   #app-root .eday.has:hover { background-color: rgba(0, 215, 111, calc(var(--a, .14) + .08)); }
   #app-root .eday.is-today { box-shadow: 0 0 0 2.5px var(--ring); }
   .erow {
-    display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; align-items: center; gap: 10px; width: 100%;
+    display: grid; grid-template-columns: 1.4fr 1fr .9fr 1fr 1fr; align-items: center; gap: 10px; width: 100%;
     padding: 11px 12px; border-radius: 12px; text-align: left; font-size: 13.5px; color: var(--ink-2);
     transition: background .16s;
   }
   .erow + .erow { border-top: 1px solid var(--stroke-soft); }
   button.erow:hover { background: var(--soft); }
   .erow b { color: var(--ink); font-weight: 650; }
+  .cursel { margin-left: auto; height: 32px; padding: 0 10px; font-size: 13px; font-weight: 650; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 10px; cursor: pointer; }
+  .cursel option { color: #111; }
   .erow .sum { text-align: right; font-weight: 720; color: var(--pulse-text); }
   .erow.head { padding-top: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
   .enone { margin: 4px 0 2px; font-size: 14px; color: var(--ink-3); }
@@ -633,7 +635,7 @@
     .eday { min-height: 52px; padding: 5px 5px; border-radius: 10px; }
     .eday .s { font-size: 10.5px; letter-spacing: -0.4px; }
     .eday .h { display: none; }
-    .erow { grid-template-columns: 1.3fr 1fr 1fr; font-size: 13px; padding: 10px 6px; }
+    .erow { grid-template-columns: 1.3fr 1fr .9fr 1fr; font-size: 13px; padding: 10px 6px; }
     .erow .ph { display: none; }
     .week { grid-template-columns: 1fr; gap: 10px; }
     .wday { min-height: 0; }
@@ -1496,8 +1498,10 @@
   paintSeg();
 
   /* ---------- заработок ---------- */
+  var CUR_KEY = 'uploadtracker:cur', CURS = ['Kč', '$', '€', '₴', 'zł', '£'], cur = 'Kč';
+  try { var sc = localStorage.getItem(CUR_KEY); if (CURS.indexOf(sc) !== -1) cur = sc; } catch (e) {}
   function money(v, whole) {
-    return Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' Kč';
+    return Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' ' + cur;
   }
   function hm(min) {
     var h = Math.floor(min / 60), m = min % 60;
@@ -1508,10 +1512,10 @@
 
   function renderEarn(y, m) {
     var last = new Date(y, m + 1, 0).getDate(), offset = (new Date(y, m, 1).getDay() + 6) % 7;
-    var tot = 0, mins = 0, days = 0, max = 0, rows = [];
+    var tot = 0, mins = 0, days = 0, dtot = 0, max = 0, rows = [];
     for (var d = 1; d <= last; d++) {
       var dk = y + '-' + pad(m + 1) + '-' + pad(d), e = state.earn[dk];
-      if (e) { tot += e.sum; mins += e.min; days++; max = Math.max(max, e.sum); rows.push(dk); }
+      if (e) { tot += e.sum; mins += e.min; dtot += e.del || 0; days++; max = Math.max(max, e.sum); rows.push(dk); }
     }
     $('brandSub').textContent = 'Заработок · ' + days + ' ' + plural(days, ['смена', 'смены', 'смен']);
     var perHour = mins ? tot / (mins / 60) : 0;
@@ -1528,7 +1532,7 @@
         (fut ? ' disabled' : ' data-ed="' + k2 + '"') + (a ? ' style="--a:' + a + '"' : '') +
         ' aria-label="' + d2 + ' ' + MONTHS[m] + (e2 ? ': ' + money(e2.sum) : '') + '">' +
         '<span class="n">' + d2 + '</span>' +
-        (e2 ? '<span class="s">' + money(e2.sum, true) + '</span><span class="h">' + hmShort(e2.min) + '</span>' : '') +
+        (e2 ? '<span class="s">' + money(e2.sum, true) + '</span><span class="h">' + hmShort(e2.min) + (e2.del ? ' · ' + e2.del + ' дост.' : '') + '</span>' : '') +
         '</button>';
     }
     var list = rows.slice().reverse().map(function (dk) {
@@ -1536,6 +1540,7 @@
       return '<button class="erow" data-ed="' + dk + '">' +
         '<span><b>' + dd.getDate() + ' ' + MONTHS[dd.getMonth()] + '</b>, ' + WD[(dd.getDay() + 6) % 7].toLowerCase() + '</span>' +
         '<span>' + hm(e.min) + '</span>' +
+        '<span class="dl">' + (e.del || '—') + '</span>' +
         '<span class="ph">' + (e.min ? money(e.sum / (e.min / 60), true) + '/ч' : '—') + '</span>' +
         '<span class="sum">' + money(e.sum) + '</span></button>';
     }).join('');
@@ -1547,26 +1552,37 @@
         kpi('Отработано', hm(mins), '', 1) +
         kpi('В среднем за час', perHour ? money(perHour, true) : '—', '', 2) +
         kpi('За смену', days ? money(tot / days, true) : '—', '', 3) +
+        (dtot ? kpi('Доставок', ytNum(dtot), '', 4) + kpi('За доставку', money(tot / dtot), '', 5) : '') +
       '</div>' +
-      '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>Нажми на день, чтобы записать заработок и часы</span></div>' +
+      '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>Нажми на день, чтобы записать заработок, часы и доставки</span>' +
+        '<select class="cursel" id="curSel" aria-label="Валюта">' + CURS.map(function (c) { return '<option' + (c === cur ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
         '<div class="dow">' + WD.map(function (w, k) { return '<span class="' + (k > 4 ? 'we' : '') + '">' + w + '</span>'; }).join('') + '</div>' +
         '<div class="edays">' + cells + '</div></article>' +
       '<article class="card" style="animation-delay:60ms"><div class="ehead"><b>По дням</b></div>' +
         (rows.length
-          ? '<div class="erow head"><span>День</span><span>Часы</span><span class="ph">В час</span><span class="sum" style="color:inherit">Сумма</span></div>' + list
+          ? '<div class="erow head"><span>День</span><span>Часы</span><span class="dl">Доставки</span><span class="ph">В час</span><span class="sum" style="color:inherit">Сумма</span></div>' + list
           : '<p class="enone">В этом месяце смен пока нет.</p>') +
       '</article>';
   }
 
+  root.addEventListener('change', function (e) {
+    if (e.target.id !== 'curSel') return;
+    cur = e.target.value;
+    try { localStorage.setItem(CUR_KEY, cur); } catch (err) {}
+    quiet = true; render(); quiet = false;
+    toast('Валюта: ' + cur + '. Суммы не пересчитываются, меняется только знак');
+  });
+
   function openEarn(dk) {
     if (dk > TODAY) return;
     var e = state.earn[dk], d = parse(dk);
-    var h = e ? Math.floor(e.min / 60) : '', mi = e ? e.min % 60 : '';
+    var h = e ? Math.floor(e.min / 60) : '', mi = e ? e.min % 60 : '', dl = e && e.del ? e.del : '';
     $('veil').innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<h3>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</h3><p class="sub">' + DOWFULL[d.getDay()] + '</p>' +
-      '<div class="field"><label>Заработал, Kč</label><input type="text" inputmode="decimal" id="eSum" placeholder="0" value="' + (e ? String(e.sum).replace('.', ',') : '') + '"></div>' +
+      '<div class="field"><label>Заработал, ' + esc(cur) + '</label><input type="text" inputmode="decimal" id="eSum" placeholder="0" value="' + (e ? String(e.sum).replace('.', ',') : '') + '"></div>' +
       '<div class="two"><div class="field"><label>Часы</label><input type="text" inputmode="numeric" id="eH" placeholder="0" value="' + h + '"></div>' +
       '<div class="field"><label>Минуты</label><input type="text" inputmode="numeric" id="eM" placeholder="0" value="' + mi + '"></div></div>' +
+      '<div class="field"><label>Доставки</label><input type="text" inputmode="numeric" id="eD" placeholder="0" value="' + dl + '"></div>' +
       '<div class="sheet-actions"><button class="b-cancel" id="bCancel">Отмена</button>' +
       (e ? '<button class="b-del" id="bDel">Удалить</button>' : '') +
       '<button class="b-save" id="bSave">Сохранить</button></div></div>';
@@ -1577,11 +1593,11 @@
     $('bCancel').onclick = closeVeil;
     if (e) $('bDel').onclick = function () { delete state.earn[dk]; save(); closeVeil(); quiet = true; render(); quiet = false; toast('Смена удалена'); };
     $('bSave').onclick = function () {
-      var sum = Math.round(num('eSum') * 100) / 100, min = Math.round(num('eH') * 60 + num('eM'));
-      if (!sum && !min) { $('eSum').focus(); toast('Введите сумму или часы'); return; }
-      state.earn[dk] = { sum: sum, min: min };
+      var sum = Math.round(num('eSum') * 100) / 100, min = Math.round(num('eH') * 60 + num('eM')), dels = Math.round(num('eD'));
+      if (!sum && !min && !dels) { $('eSum').focus(); toast('Введите сумму, часы или доставки'); return; }
+      state.earn[dk] = { sum: sum, min: min, del: dels };
       save(); closeVeil(); quiet = true; render(); quiet = false;
-      toast('Записано: ' + money(sum) + ' · ' + hm(min));
+      toast('Записано: ' + money(sum) + ' · ' + hm(min) + (dels ? ' · ' + dels + ' ' + plural(dels, ['доставка', 'доставки', 'доставок']) : ''));
     };
     var ins = $('veil').querySelectorAll('input');
     for (var i = 0; i < ins.length; i++) ins[i].onkeydown = function (ev) { if (ev.key === 'Enter') $('bSave').click(); };
