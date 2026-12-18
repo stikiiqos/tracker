@@ -482,7 +482,8 @@
   .erow + .erow { border-top: 1px solid var(--stroke-soft); }
   button.erow:hover { background: var(--soft); }
   .erow b { color: var(--ink); font-weight: 650; }
-  #app-root .cursel { margin-left: auto; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 12px; }
+  .ehead-r { margin-left: auto; display: flex; gap: 8px; }
+  #app-root .cursel { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); background: var(--input-bg); border: 1px solid var(--input-bd); border-radius: 12px; }
   #app-root .cursel:hover { border-color: var(--ink-3); }
   .curmenu { position: fixed; z-index: 58; min-width: 96px; padding: 6px; display: none; background: var(--menu-bg); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--stroke); border-radius: 16px; box-shadow: var(--shadow-float); }
   .curmenu.is-open { display: block; }
@@ -1525,7 +1526,7 @@
   }
   function money(v, whole) {
     var x = Number(v) * (rate() || 1);
-    return x.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: whole ? 0 : 2 }) + ' ' + cur;
+    return x.toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: (whole && (cur === 'Kč' || cur === '₴')) ? 0 : 2 }) + ' ' + cur;
   }
   function fxNote() {
     if (cur === 'Kč' || !rate()) return '';
@@ -1589,8 +1590,10 @@
         (dtot ? kpi('Доставок', ytNum(dtot), '', 4) + kpi('За доставку', money(tot / dtot), '', 5) : '') +
       '</div>' +
       '<article class="card"><div class="ehead"><b>Смены за ' + MONTHS_N[m] + '</b><span>' + (fxNote() || 'Нажми на день, чтобы записать заработок, часы и доставки') + '</span>' +
+        '<div class="ehead-r"><button class="cursel" id="pdfBtn" aria-label="Скачать PDF за месяц">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Скачать</button>' +
         '<button class="cursel" id="curBtn" aria-haspopup="listbox" aria-label="Валюта">' + esc(cur) +
-        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>' +
         '<div class="dow">' + WD.map(function (w, k) { return '<span class="' + (k > 4 ? 'we' : '') + '">' + w + '</span>'; }).join('') + '</div>' +
         '<div class="edays">' + cells + '</div></article>' +
       '<article class="card" style="animation-delay:60ms"><div class="ehead"><b>По дням</b></div>' +
@@ -1662,6 +1665,112 @@
     var ins = $('veil').querySelectorAll('input');
     for (var i = 0; i < ins.length; i++) ins[i].onkeydown = function (ev) { if (ev.key === 'Enter') $('bSave').click(); };
   }
+
+  /* ---------- PDF за месяц: рисуем страницы и складываем в файл, без сторонних библиотек ---------- */
+  function earnPdf(y, m) {
+    var rows = [], tot = 0, mins = 0, dtot = 0, i;
+    for (var d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+      var dk = y + '-' + pad(m + 1) + '-' + pad(d), e = state.earn[dk];
+      if (e) { rows.push({ dk: dk, e: e }); tot += e.sum; mins += e.min; dtot += e.del || 0; }
+    }
+    if (!rows.length) { toast('В этом месяце смен нет'); return; }
+    var W = 1240, H = 1754, P = 90, RH = 46, FONT = '"Segoe UI", "SF Pro Text", Roboto, Arial, sans-serif';
+    var cols = { day: P, hrs: 580, dl: 770, ph: 960, sum: W - P };
+    var pages = [], cv, c, yy;
+    function txt(t, x, y0, size, weight, color, align) {
+      c.font = weight + ' ' + size + 'px ' + FONT; c.fillStyle = color; c.textAlign = align || 'left'; c.fillText(t, x, y0);
+    }
+    function head() {
+      txt('День', cols.day, yy, 22, 700, '#7a8190');
+      txt('Часы', cols.hrs, yy, 22, 700, '#7a8190', 'right');
+      txt('Доставки', cols.dl, yy, 22, 700, '#7a8190', 'right');
+      txt('В час', cols.ph, yy, 22, 700, '#7a8190', 'right');
+      txt('Сумма', cols.sum, yy, 22, 700, '#7a8190', 'right');
+      c.fillStyle = '#d5d9e0'; c.fillRect(P, yy + 14, W - 2 * P, 2);
+      yy += 14 + RH;
+    }
+    function newPage(first) {
+      cv = document.createElement('canvas'); cv.width = W; cv.height = H; c = cv.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); pages.push(cv);
+      yy = P + 30;
+      if (first) {
+        txt('Заработок', P, yy + 14, 54, 800, '#101318');
+        txt(MONTHS_N[m].charAt(0).toUpperCase() + MONTHS_N[m].slice(1) + ' ' + y, W - P, yy + 14, 40, 600, '#00a35a', 'right');
+        yy += 62;
+        var note = fxNote();
+        txt(note || 'Валюта: ' + cur, P, yy, 24, 500, '#7a8190'); yy += 48;
+        var stats = [['Заработано', money(tot)], ['Отработано', hm(mins)], ['Смен', String(rows.length)]];
+        if (dtot) stats.push(['Доставок', String(dtot)]);
+        if (mins) stats.push(['В среднем за час', money(tot / (mins / 60), true)]);
+        var bw = (W - 2 * P - 16 * (stats.length - 1)) / stats.length;
+        stats.forEach(function (st, k) {
+          var x = P + k * (bw + 16);
+          c.fillStyle = '#f2f4f7'; c.beginPath(); c.roundRect ? c.roundRect(x, yy, bw, 112, 18) : c.rect(x, yy, bw, 112); c.fill();
+          txt(st[0].toUpperCase(), x + 20, yy + 38, 17, 700, '#7a8190');
+          var fs = 34; c.font = '800 ' + fs + 'px ' + FONT;
+          while (c.measureText(st[1]).width > bw - 40 && fs > 16) { fs--; c.font = '800 ' + fs + 'px ' + FONT; }
+          txt(st[1], x + 20, yy + 84, fs, 800, '#101318');
+        });
+        yy += 112 + 64;
+      }
+      head();
+    }
+    newPage(true);
+    rows.forEach(function (r, k) {
+      if (yy + RH > H - P - 40) newPage(false);
+      var dd = parse(r.dk), e = r.e;
+      if (k % 2 === 0) { c.fillStyle = '#f7f8fa'; c.fillRect(P - 12, yy - 31, W - 2 * P + 24, RH); }
+      txt(dd.getDate() + ' ' + MONTHS[dd.getMonth()] + ', ' + WD[(dd.getDay() + 6) % 7].toLowerCase(), cols.day, yy, 26, 600, '#101318');
+      txt(hm(e.min), cols.hrs, yy, 26, 500, '#101318', 'right');
+      txt(e.del ? String(e.del) : '—', cols.dl, yy, 26, 500, '#101318', 'right');
+      txt(e.min ? money(e.sum / (e.min / 60), true) : '—', cols.ph, yy, 26, 500, '#5b6270', 'right');
+      txt(money(e.sum), cols.sum, yy, 26, 700, '#00a35a', 'right');
+      yy += RH;
+    });
+    if (yy + RH + 30 > H - P - 40) newPage(false);
+    c.fillStyle = '#101318'; c.fillRect(P, yy - 22, W - 2 * P, 3); yy += 24;
+    txt('Итого', cols.day, yy, 28, 800, '#101318');
+    txt(hm(mins), cols.hrs, yy, 28, 800, '#101318', 'right');
+    txt(dtot ? String(dtot) : '—', cols.dl, yy, 28, 800, '#101318', 'right');
+    txt(mins ? money(tot / (mins / 60), true) : '—', cols.ph, yy, 28, 800, '#5b6270', 'right');
+    txt(money(tot), cols.sum, yy, 28, 800, '#00a35a', 'right');
+    pages.forEach(function (pg, k) {
+      var cc = pg.getContext('2d'); cc.font = '500 20px ' + FONT; cc.fillStyle = '#a0a6b2'; cc.textAlign = 'center';
+      cc.fillText('Tracker · страница ' + (k + 1) + ' из ' + pages.length, W / 2, H - 50);
+    });
+    Promise.all(pages.map(function (pg) {
+      return new Promise(function (res) { pg.toBlob(function (b) { b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }); }, 'image/jpeg', 0.93); });
+    })).then(function (jpgs) {
+      var enc = new TextEncoder(), chunks = [], size = 0, offs = [];
+      function put(x) { var u = typeof x === 'string' ? enc.encode(x) : x; chunks.push(u); size += u.length; }
+      function obj(n, body) { offs[n] = size; put(n + ' 0 obj\n'); put(body); put('\nendobj\n'); }
+      var n = jpgs.length, kids = [];
+      put('%PDF-1.4\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      for (i = 0; i < n; i++) kids.push((3 + 3 * i) + ' 0 R');
+      obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+      for (i = 0; i < n; i++) {
+        var pg = 3 + 3 * i, ct = 4 + 3 * i, im = 5 + 3 * i, cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+        obj(pg, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
+        obj(ct, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+        offs[im] = size; put(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgs[i].length + ' >>\nstream\n');
+        put(jpgs[i]); put('\nendstream\nendobj\n');
+      }
+      var total = 3 + 3 * n, xr = size;
+      put('xref\n0 ' + total + '\n0000000000 65535 f \n');
+      for (i = 1; i < total; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+      put('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+      var blob = new Blob(chunks, { type: 'application/pdf' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Заработок-' + y + '-' + pad(m + 1) + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      toast('PDF за ' + MONTHS_N[m] + ' скачан');
+    });
+  }
+  root.addEventListener('click', function (e) {
+    if (e.target.closest('#pdfBtn')) earnPdf(view.getFullYear(), view.getMonth());
+  });
 
   /* ---------- YouTube (ключ и каналы хранятся только на этом устройстве) ---------- */
   var YT_KEY = 'uploadtracker:yt';
