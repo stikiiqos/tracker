@@ -693,6 +693,10 @@
   html::-webkit-scrollbar { display: none; }
 
   /* ---------- обои ---------- */
+  :root.has-wall-color .menu, :root.has-wall-color .curmenu, :root.has-wall-color .sheet,
+  :root.has-wall-color #app-root .wpbtn, :root.has-wall-color .chooser {
+    background: color-mix(in srgb, var(--wall-tint) 94%, transparent);
+  }
   .wall { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; background-size: cover; background-position: center; }
   #app-root.has-wall .wall { display: block; }
   #app-root.has-wall .amb { display: none; }
@@ -2175,6 +2179,10 @@
     var ok = !!wall && ((wall.type === 'color' && /^#[0-9a-f]{6}$/i.test(wall.v)) ||
                         (wall.type === 'img' && String(wall.v).indexOf('data:image/') === 0));
     root.classList.toggle('has-wall', ok);
+    /* меню и окна берут цвет выбранных обоев, чтобы не выбиваться из фона */
+    var tint = ok && wall.type === 'color';
+    document.documentElement.classList.toggle('has-wall-color', tint);
+    if (tint) document.documentElement.style.setProperty('--wall-tint', wall.v); else document.documentElement.style.removeProperty('--wall-tint');
     wallEl.style.backgroundColor = ok && wall.type === 'color' ? wall.v : '';
     /* лёгкая вуаль цвета темы, чтобы текст читался на любой картинке */
     wallEl.style.backgroundImage = ok && wall.type === 'img'
