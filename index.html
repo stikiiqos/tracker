@@ -717,6 +717,58 @@
   #app-root .wpwide { display: block; width: 100%; height: 46px; border-radius: 14px; margin-top: 8px; font-size: 14.5px; font-weight: 640; background: var(--soft); }
   #app-root .wpwide:hover { background: var(--soft-2); }
 
+  /* ---------- заметки ---------- */
+  .notes[hidden] { display: none; }
+  .notes { --nacc: #e8b52a; --nsel: #e3ad12; --nsel-ink: #1a1400; }
+  :root[data-theme="light"] .notes { --nacc: #c99200; --nsel: #f6cc3f; --nsel-ink: #1a1400; }
+  .napp { display: grid; grid-template-columns: 320px 1fr; height: calc(100vh - 170px); min-height: 460px; padding: 0; overflow: hidden; }
+  .nside { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--stroke-soft); }
+  .nhead { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 10px 20px; }
+  .nhead b { display: block; font-size: 20px; font-weight: 760; letter-spacing: -0.5px; }
+  .nhead span { font-size: 12px; color: var(--ink-3); }
+  #app-root .nnewb { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--nacc); }
+  #app-root .nnewb:hover { background: var(--soft); }
+  .nsearchw { display: flex; align-items: center; gap: 7px; margin: 0 14px 10px; height: 36px; padding: 0 11px; color: var(--ink-3); background: var(--soft); border-radius: 11px; }
+  .nsearch { flex: 1; min-width: 0; height: 100%; padding: 0; font-size: 14.5px; color: var(--ink); background: none; border: none; }
+  .nsearch:focus { outline: none; }
+  .nsearchw:focus-within { box-shadow: 0 0 0 2px var(--nacc); }
+  .nlist { flex: 1; overflow-y: auto; padding: 0 8px 12px; scrollbar-width: thin; }
+  .ngrp { padding: 16px 12px 6px; font-size: 13px; font-weight: 760; color: var(--ink); }
+  #app-root .nitem { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; }
+  #app-root .nitem + .nitem { box-shadow: 0 -1px 0 var(--stroke-soft); }
+  #app-root .nitem:hover { background: var(--soft); }
+  #app-root .nitem.is-sel { background: var(--nsel); box-shadow: none; color: var(--nsel-ink); }
+  #app-root .nitem.is-sel span, #app-root .nitem.is-sel i { color: rgba(26, 20, 0, 0.68); }
+  #app-root .nitem.is-sel + .nitem { box-shadow: none; }
+  .nitem b { display: block; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nitem span { display: block; margin-top: 3px; font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nitem i { font-style: normal; color: var(--ink-2); margin-right: 8px; }
+  .nnone { padding: 20px 12px; font-size: 13.5px; color: var(--ink-3); }
+  .npane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .nbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 4px; }
+  .ndate { flex: 1; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+  #app-root .nback { display: none; align-items: center; gap: 4px; font-size: 16px; font-weight: 600; color: var(--nacc); }
+  #app-root .ntrash { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 9px; border-radius: 10px; font-size: 13px; font-weight: 650; color: var(--nacc); }
+  #app-root .ntrash:hover { background: var(--soft); }
+  #app-root .ntrash.is-sure { color: #fff; background: linear-gradient(180deg, #ff6467, #e02424); }
+  .ned { flex: 1; overflow-y: auto; padding: 14px 40px 40px; font-size: 16px; line-height: 1.6; color: var(--ink); caret-color: var(--nacc); white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+  .ned::selection { background: rgba(232, 181, 42, 0.35); }
+  .ned::first-line { font-size: 26px; font-weight: 760; letter-spacing: -0.5px; line-height: 1.5; }
+  .ned:empty::before { content: attr(data-ph); color: var(--ink-4); font-size: 26px; font-weight: 760; }
+  .nempty { margin: auto; text-align: center; color: var(--ink-3); font-size: 14px; }
+  .nempty svg { width: 40px; height: 40px; color: var(--nacc); }
+  @media (max-width: 640px) {
+    .napp { grid-template-columns: 1fr; height: calc(100vh - 230px); min-height: 420px; }
+    .nside { border-right: none; }
+    .npane { display: none; }
+    .napp.is-open .nside { display: none; }
+    .napp.is-open .npane { display: flex; }
+    #app-root .nback { display: inline-flex; }
+    .ndate { text-align: right; }
+    .ned { padding: 10px 18px 30px; }
+  }
+  @media (max-width: 640px) { #app-root .seg { overflow-x: auto; scrollbar-width: none; } #app-root .seg::-webkit-scrollbar { display: none; } #app-root .seg button { flex: 1 0 auto; padding: 0 4px; font-size: 11.5px; letter-spacing: -0.2px; } }
+
   /* ---------- YouTube ---------- */
   .yt { display: grid; gap: 16px; }
   .yt[hidden] { display: none; }
@@ -856,6 +908,7 @@
       <button data-mode="earn" role="tab">Заработок</button>
       <button data-mode="tasks" role="tab">Задачи</button>
       <button data-mode="yt" role="tab">YouTube</button>
+      <button data-mode="notes" role="tab">Заметки</button>
     </div>
 
     <div class="monthnav">
@@ -906,6 +959,7 @@
   <section class="earn" id="earnView" hidden></section>
   <section class="tasks" id="taskView" hidden></section>
   <section class="yt" id="ytView" hidden></section>
+  <section class="notes" id="noteView" hidden></section>
 
   <div class="legend" id="legend">
     <span><i class="lg-done"></i>Сделал</span>
@@ -1140,7 +1194,7 @@
   var MONTHS_N = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   var DOWFULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 
-  var state = { channels: [], marks: {}, earn: {}, tasks: {} };
+  var state = { channels: [], marks: {}, earn: {}, tasks: {}, notes: [] };
   var view = new Date(); view.setDate(1);
   var loaded = false;
 
@@ -1154,7 +1208,7 @@
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      store.set(KEY, JSON.stringify({ channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }))
+      store.set(KEY, JSON.stringify(localData()))
         .catch(function () { toast('Не удалось сохранить'); });
       if (cloud.user) writeCloud();
     }, 180);
@@ -1167,6 +1221,7 @@
         state.marks = (d.marks && typeof d.marks === 'object') ? d.marks : {};
         state.earn = (d.earn && typeof d.earn === 'object') ? d.earn : {};
         state.tasks = (d.tasks && typeof d.tasks === 'object') ? d.tasks : {};
+        state.notes = Array.isArray(d.notes) ? d.notes : [];
       }
     }).catch(function () {}).then(function () { loaded = true; });
   }
@@ -1247,14 +1302,15 @@
     $('earnView').hidden = mode !== 'earn';
     $('taskView').hidden = mode !== 'tasks';
     $('ytView').hidden = mode !== 'yt';
+    $('noteView').hidden = mode !== 'notes';
     /* на YouTube месяц не нужен, но место держим, чтобы шапка не прыгала */
-    root.querySelector('.monthnav').style.visibility = mode === 'yt' ? 'hidden' : '';
+    root.querySelector('.monthnav').style.visibility = (mode === 'yt' || mode === 'notes') ? 'hidden' : '';
     grid.style.display = other ? 'none' : '';
     $('addBtn').style.visibility = other ? 'hidden' : '';
     if (other) {
       $('spine').style.display = 'none';
       $('legend').style.display = 'none';
-      if (mode === 'earn') renderEarn(y, m); else if (mode === 'yt') renderYt(); else renderTasks();
+      if (mode === 'earn') renderEarn(y, m); else if (mode === 'yt') renderYt(); else if (mode === 'notes') renderNotes(); else renderTasks();
       return;
     }
 
@@ -1341,14 +1397,15 @@
   var cloud = { auth: null, db: null, user: null, unsub: null, syncing: false };
   var PERSON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.2c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>';
 
-  function localData() { return { channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }; }
+  function localData() { return { channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks, notes: state.notes }; }
   function clean(d) {
     d = d || {};
     return {
       channels: Array.isArray(d.channels) ? d.channels : [],
       marks: (d.marks && typeof d.marks === 'object') ? d.marks : {},
       earn: (d.earn && typeof d.earn === 'object') ? d.earn : {},
-      tasks: (d.tasks && typeof d.tasks === 'object') ? d.tasks : {}
+      tasks: (d.tasks && typeof d.tasks === 'object') ? d.tasks : {},
+      notes: Array.isArray(d.notes) ? d.notes : []
     };
   }
   /* при первом входе на устройстве: объединяем облако и то, что уже есть в браузере (при совпадении — побеждает это устройство) */
@@ -1370,11 +1427,16 @@
       }
       out.tasks[k] = list;
     }
+    var np = {}; for (i = 0; i < out.notes.length; i++) np[out.notes[i].id] = i;
+    for (i = 0; i < l.notes.length; i++) {
+      var n = l.notes[i];
+      if (n.id in np) out.notes[np[n.id]] = n; else out.notes.push(n);
+    }
     return out;
   }
   function applyData(d) {
     d = clean(d);
-    state.channels = d.channels; state.marks = d.marks; state.earn = d.earn; state.tasks = d.tasks;
+    state.channels = d.channels; state.marks = d.marks; state.earn = d.earn; state.tasks = d.tasks; state.notes = d.notes;
     store.set(KEY, JSON.stringify(localData())).catch(function () {});
     if ($('veil').classList.contains('is-open')) return;   /* не перерисовываем под открытым окном */
     quiet = true; render(); quiet = false;
@@ -1483,7 +1545,7 @@
   /* ================= РАЗДЕЛЫ ================= */
   var MODE_KEY = 'uploadtracker:mode';
   var mode = 'up';
-  try { var sm = localStorage.getItem(MODE_KEY); if (sm === 'earn' || sm === 'tasks' || sm === 'yt') mode = sm; } catch (e) {}
+  try { var sm = localStorage.getItem(MODE_KEY); if (sm === 'earn' || sm === 'tasks' || sm === 'yt' || sm === 'notes') mode = sm; } catch (e) {}
   var quiet = false;   /* перерисовка без анимации появления */
 
   function mondayOf(dk) { var d = parse(dk); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return key(d); }
@@ -1665,6 +1727,124 @@
     var ins = $('veil').querySelectorAll('input');
     for (var i = 0; i < ins.length; i++) ins[i].onkeydown = function (ev) { if (ev.key === 'Enter') $('bSave').click(); };
   }
+
+  /* ---------- заметки (как в Apple: список слева, текст справа, первая строка — заголовок) ---------- */
+  var noteSel = null, noteQ = '', noteOpenMobile = false;
+  var IC_NEW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-6"/><path d="M18.4 2.6a2 2 0 012.8 2.8L12 14.6 8.5 15.5l.9-3.5z"/></svg>';
+  var IC_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
+  var IC_BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  function noteText(n) { return n.t ? n.t + (n.b ? '\n' + n.b : '') : (n.b || ''); }
+  function noteParts(n) {
+    var lines = noteText(n).split('\n'), i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    var title = (lines[i] || '').trim() || 'Новая заметка';
+    var rest = lines.slice(i + 1).join(' ').replace(/\s+/g, ' ').trim();
+    return { title: title, rest: rest };
+  }
+  function noteFind(id) { for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === id) return state.notes[i]; return null; }
+  function noteShort(ms) {
+    var dd = new Date(ms), k = key(dd);
+    if (k === TODAY) return pad(dd.getHours()) + ':' + pad(dd.getMinutes());
+    if (k === shift(TODAY, -1)) return 'Вчера';
+    return pad(dd.getDate()) + '.' + pad(dd.getMonth() + 1) + '.' + String(dd.getFullYear()).slice(2);
+  }
+  function noteLong(ms) {
+    var dd = new Date(ms);
+    return dd.getDate() + ' ' + MONTHS[dd.getMonth()] + ' ' + dd.getFullYear() + ' г., ' + pad(dd.getHours()) + ':' + pad(dd.getMinutes());
+  }
+  function noteGroup(ms) {
+    var k = key(new Date(ms));
+    if (k === TODAY) return 'Сегодня';
+    if (k === shift(TODAY, -1)) return 'Вчера';
+    if (k > shift(TODAY, -7)) return 'Последние 7 дней';
+    if (k > shift(TODAY, -30)) return 'Последние 30 дней';
+    return 'Ранее';
+  }
+  function notesClean() {
+    var before = state.notes.length;
+    state.notes = state.notes.filter(function (n) { return n.id === noteSel || noteText(n).trim(); });
+    state.notes.forEach(function (n) { if (n.t) { n.b = noteText(n); n.t = ''; } });
+    if (state.notes.length !== before) save();
+  }
+  function notesSorted() { return state.notes.slice().sort(function (x, y) { return (y.u || 0) - (x.u || 0); }); }
+
+  function renderNoteList() {
+    var box = $('nList'); if (!box) return;
+    var q = noteQ.trim().toLowerCase(), list = notesSorted().filter(function (n) {
+      return (noteText(n).trim() || n.id === noteSel) && (!q || noteText(n).toLowerCase().indexOf(q) !== -1);
+    });
+    var html = '', grp = '';
+    list.forEach(function (n) {
+      var g = noteGroup(n.u || Date.now()), pt = noteParts(n);
+      if (g !== grp) { grp = g; html += '<div class="ngrp">' + g + '</div>'; }
+      html += '<button class="nitem' + (n.id === noteSel ? ' is-sel' : '') + '" data-nsel="' + esc(n.id) + '">' +
+        '<b>' + esc(pt.title) + '</b><span><i>' + noteShort(n.u || Date.now()) + '</i>' + esc(pt.rest || 'Нет текста') + '</span></button>';
+    });
+    box.innerHTML = html || '<p class="nnone">' + (q ? 'Ничего не найдено' : 'Заметок пока нет') + '</p>';
+    var cnt = state.notes.filter(function (n) { return noteText(n).trim(); }).length;
+    $('nCount').textContent = cnt + ' ' + plural(cnt, ['заметка', 'заметки', 'заметок']);
+    $('brandSub').textContent = 'Заметки · ' + cnt;
+  }
+  function renderNoteEditor() {
+    var pane = $('nPane'), n = noteSel && noteFind(noteSel);
+    if (!pane) return;
+    if (!n) { pane.innerHTML = '<div class="nempty">' + IC_NEW + '<p>Выберите заметку или создайте новую</p></div>'; return; }
+    pane.innerHTML = '<div class="nbar"><button class="nback" data-nback="1">' + IC_BACK + 'Заметки</button>' +
+      '<span class="ndate" id="nDate">' + noteLong(n.u || Date.now()) + '</span>' +
+      '<button class="ntrash" data-ndel="1" title="Удалить">' + IC_TRASH + '</button></div>' +
+      '<div class="ned" id="nEd" spellcheck="true" data-ph="Новая заметка"></div>';
+    var ed = $('nEd');
+    try { ed.contentEditable = 'plaintext-only'; } catch (e) { ed.contentEditable = 'true'; }
+    ed.textContent = noteText(n);
+    ed.oninput = function () {
+      n.t = ''; n.b = ed.innerText.replace(/\n$/, ''); n.u = Date.now(); save();
+      $('nDate').textContent = noteLong(n.u);
+      renderNoteList();
+    };
+  }
+  function renderNotes(force) {
+    var ed = $('nEd');
+    /* пока пишешь, синхронизация не перерисовывает текст — только список */
+    if (!force && ed && document.activeElement === ed && $('noteView').contains(ed)) { renderNoteList(); return; }
+    notesClean();
+    if (noteSel && !noteFind(noteSel)) noteSel = null;
+    if (!noteSel && window.innerWidth > 640) { var first = notesSorted()[0]; if (first) noteSel = first.id; }
+    $('noteView').classList.toggle('still', quiet);
+    $('noteView').innerHTML = '<div class="card napp' + (noteOpenMobile && noteSel ? ' is-open' : '') + '">' +
+      '<aside class="nside"><div class="nhead"><div><b>Заметки</b><span id="nCount"></span></div>' +
+        '<button class="nnewb" data-nnew="1" title="Новая заметка">' + IC_NEW + '</button></div>' +
+        '<label class="nsearchw"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>' +
+        '<input class="nsearch" id="nQ" type="text" placeholder="Поиск" value="' + esc(noteQ) + '" autocomplete="off"></label>' +
+        '<div class="nlist" id="nList"></div></aside>' +
+      '<section class="npane" id="nPane"></section></div>';
+    renderNoteList(); renderNoteEditor();
+  }
+  function noteSelect(id, focus) {
+    var cur = $('nEd'); if (cur) cur.blur();
+    noteSel = id; noteOpenMobile = true;
+    var keep = noteQ; notesClean(); noteQ = keep;
+    renderNotes(true);
+    if (focus) setTimeout(function () { var ed = $('nEd'); if (ed) { ed.focus(); var r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 30);
+  }
+  root.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-nnew]')) {
+      var n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: '', b: '', u: Date.now() };
+      state.notes.push(n); noteQ = ''; noteSelect(n.id, true); return;
+    }
+    var it = t.closest('[data-nsel]');
+    if (it) { noteSelect(it.getAttribute('data-nsel'), window.innerWidth > 640); return; }
+    if (t.closest('[data-nback]')) { noteOpenMobile = false; var prev = noteSel; noteSel = null; notesClean(); noteSel = window.innerWidth > 640 ? prev : null; renderNotes(true); return; }
+    var del = t.closest('[data-ndel]');
+    if (del) {
+      if (!del.classList.contains('is-sure')) { del.classList.add('is-sure'); del.innerHTML = IC_TRASH + 'Удалить?'; return; }
+      state.notes = state.notes.filter(function (x) { return x.id !== noteSel; });
+      noteSel = null; noteOpenMobile = false; save(); renderNotes(true); toast('Заметка удалена');
+    }
+  });
+  root.addEventListener('input', function (e) {
+    if (e.target.id === 'nQ') { noteQ = e.target.value; renderNoteList(); }
+  });
 
   /* ---------- PDF за месяц: рисуем страницы и складываем в файл, без сторонних библиотек ---------- */
   function earnPdf(y, m) {
@@ -2144,7 +2324,7 @@
   });
 
   function exportData() {
-    var blob = new Blob([JSON.stringify({ channels: state.channels, marks: state.marks, earn: state.earn, tasks: state.tasks }, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify(localData(), null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'tracker-' + TODAY + '.json';
@@ -2167,6 +2347,7 @@
           state.marks = (d.marks && typeof d.marks === 'object') ? d.marks : {};
           state.earn = (d.earn && typeof d.earn === 'object') ? d.earn : {};
           state.tasks = (d.tasks && typeof d.tasks === 'object') ? d.tasks : {};
+          state.notes = Array.isArray(d.notes) ? d.notes : [];
           save(); render();
           toast('Загружено: ' + state.channels.length + ' ' + plural(state.channels.length, ['привычка','привычки','привычек']));
         } catch (err) { toast('Файл не подошёл — нужен JSON из этого трекера'); }
@@ -2257,20 +2438,24 @@
   function confirmReset() {
     $('veil').innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<h3>Удалить все данные?</h3>' +
-      '<p class="warn">Пропадут все привычки, отметки, заработок и задачи. Сначала можно скачать резервную копию.</p>' +
+      '<p class="warn">Пропадут все привычки, отметки, заработок, задачи и заметки. Сначала можно скачать резервную копию.</p>' +
       '<div class="sheet-actions"><button class="b-cancel" id="bCancel">Отмена</button>' +
       '<button class="b-del" id="bYes">Удалить всё</button></div></div>';
     $('veil').classList.add('is-open');
     $('bCancel').onclick = closeVeil;
     $('bYes').onclick = function () {
-      state = { channels: [], marks: {}, earn: {}, tasks: {} };
+      state = { channels: [], marks: {}, earn: {}, tasks: {}, notes: [] };
       store.del(KEY).catch(function () {});
       if (cloud.user) writeCloud();
       closeVeil(); render(); toast('Данные удалены');
     };
   }
 
-  function closeVeil() { $('veil').classList.remove('is-open'); $('veil').innerHTML = ''; }
+  var veilDone = null;
+  function closeVeil() {
+    $('veil').classList.remove('is-open'); $('veil').innerHTML = '';
+    if (veilDone) { var f = veilDone; veilDone = null; f(); }
+  }
   $('veil').addEventListener('click', function (e) { if (e.target === $('veil')) closeVeil(); });
 
   /* ---------- обои (хранятся только на этом устройстве) ---------- */
