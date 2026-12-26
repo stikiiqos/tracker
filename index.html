@@ -1083,10 +1083,11 @@
   #app-root.n-editing .wpbtn { display: none; }
   #app-root.n-reduce .notes *, #app-root.n-reduce .notes *::before, #app-root.n-reduce .notes *::after, #app-root.n-reduce .nt-layer *, #app-root.n-reduce .nt-layer *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   @media (hover: none) { .nl-r:hover, .nl-card:hover, .nsb-row:hover { background: transparent; } .nl-r.is-sel, .nsb-row.is-on { background: var(--nacc); } .nl-r.is-multi { background: var(--nacc-soft); } }
-﻿  #app-root .seg button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  #app-root .seg button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   #app-root .seg.is-sorting { cursor: grabbing; }
   #app-root .seg button.is-drag { transform: scale(1.08); z-index: 3; box-shadow: 0 8px 22px rgba(0,0,0,.28); cursor: grabbing; transition: transform .16s cubic-bezier(.34,1.45,.5,1); }
-  @media (min-width: 901px) { #app-root .topbar { flex-wrap: nowrap; } #app-root .brand { flex: 1 1 90px; min-width: 0; } #app-root .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  @media (min-width: 901px) { #app-root .brand { flex: 0 0 210px; width: 210px; min-width: 0; margin-right: 0; } #app-root .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #app-root .monthnav { margin-left: auto; } }
+  @media (min-width: 1300px) { #app-root .topbar { flex-wrap: nowrap; } }
 
   @media (max-width: 640px) { #app-root .seg { overflow-x: auto; scrollbar-width: none; } #app-root .seg::-webkit-scrollbar { display: none; } #app-root .seg button { flex: 1 0 auto; padding: 0 4px; font-size: 11.5px; letter-spacing: -0.2px; } }
 
