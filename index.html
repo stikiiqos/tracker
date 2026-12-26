@@ -1083,6 +1083,10 @@
   #app-root.n-editing .wpbtn { display: none; }
   #app-root.n-reduce .notes *, #app-root.n-reduce .notes *::before, #app-root.n-reduce .notes *::after, #app-root.n-reduce .nt-layer *, #app-root.n-reduce .nt-layer *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   @media (hover: none) { .nl-r:hover, .nl-card:hover, .nsb-row:hover { background: transparent; } .nl-r.is-sel, .nsb-row.is-on { background: var(--nacc); } .nl-r.is-multi { background: var(--nacc-soft); } }
+﻿  #app-root .seg button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  #app-root .seg.is-sorting { cursor: grabbing; }
+  #app-root .seg button.is-drag { transform: scale(1.08); z-index: 3; box-shadow: 0 8px 22px rgba(0,0,0,.28); cursor: grabbing; transition: transform .16s cubic-bezier(.34,1.45,.5,1); }
+  @media (min-width: 901px) { #app-root .topbar { flex-wrap: nowrap; } #app-root .brand { flex: 1 1 90px; min-width: 0; } #app-root .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 
   @media (max-width: 640px) { #app-root .seg { overflow-x: auto; scrollbar-width: none; } #app-root .seg::-webkit-scrollbar { display: none; } #app-root .seg button { flex: 1 0 auto; padding: 0 4px; font-size: 11.5px; letter-spacing: -0.2px; } }
 
@@ -1625,7 +1629,7 @@
     /* на YouTube месяц не нужен, но место держим, чтобы шапка не прыгала */
     root.querySelector('.monthnav').style.visibility = (mode === 'yt' || mode === 'notes') ? 'hidden' : '';
     grid.style.display = other ? 'none' : '';
-    $('addBtn').style.visibility = other ? 'hidden' : '';
+    $('addBtn').style.display = other ? 'none' : '';
     if (other) {
       $('spine').style.display = 'none';
       $('legend').style.display = 'none';
@@ -6202,6 +6206,55 @@ return {
       fr.onerror = rej; fr.readAsDataURL(file);
     });
   }
+
+﻿/* ---------- порядок вкладок: перетаскиваются мышью, на телефоне — долгим нажатием ---------- */
+(function () {
+  var TK = 'uploadtracker:tabs', seg = $('seg'), drag = null, timer = null, suppress = false;
+  function btns() { return [].slice.call(seg.querySelectorAll('[data-mode]')); }
+  function order() { return btns().map(function (b) { return b.getAttribute('data-mode'); }); }
+  try {
+    var sv = JSON.parse(localStorage.getItem(TK) || 'null');
+    if (Array.isArray(sv)) sv.forEach(function (m) { var b = seg.querySelector('[data-mode="' + m + '"]'); if (b) seg.appendChild(b); });
+  } catch (e) {}
+  function start() {
+    if (!drag || drag.on) return;
+    drag.on = true; drag.b.classList.add('is-drag'); seg.classList.add('is-sorting');
+    try { seg.setPointerCapture(drag.id); } catch (e) {}
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  }
+  function end() {
+    clearTimeout(timer);
+    if (drag && drag.on) {
+      try { localStorage.setItem(TK, JSON.stringify(order())); } catch (e) {}
+      suppress = true; setTimeout(function () { suppress = false; }, 60);
+      drag.b.classList.remove('is-drag'); seg.classList.remove('is-sorting');
+    }
+    drag = null;
+  }
+  seg.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b) return;
+    drag = { b: b, sx: e.clientX, id: e.pointerId, on: false };
+    if (e.pointerType !== 'mouse') timer = setTimeout(start, 380);
+  });
+  seg.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.on) {
+      var dx = Math.abs(e.clientX - drag.sx);
+      if (e.pointerType === 'mouse') { if (dx > 6) start(); } else if (dx > 8) { clearTimeout(timer); drag = null; }
+      return;
+    }
+    var sibs = btns();
+    for (var i = 0; i < sibs.length; i++) {
+      var s = sibs[i]; if (s === drag.b) continue;
+      var r = s.getBoundingClientRect();
+      if (e.clientX > r.left && e.clientX < r.right) { seg.insertBefore(drag.b, e.clientX < r.left + r.width / 2 ? s : s.nextSibling); break; }
+    }
+  });
+  seg.addEventListener('touchmove', function (e) { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+  seg.addEventListener('pointerup', end); seg.addEventListener('pointercancel', end);
+  seg.addEventListener('click', function (e) { if (suppress) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  seg.addEventListener('contextmenu', function (e) { if (drag && drag.on) e.preventDefault(); });
+})();
 
   render();
   load().then(render).then(initCloud);
